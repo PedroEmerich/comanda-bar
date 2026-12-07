@@ -1,9 +1,11 @@
-import { sb, $, $$, esc, q, rpc, toast, exigirLogin, ativarSom, bip, minutosDesde, ico } from './core.js';
+import { sb, $, $$, esc, q, rpc, toast, exigirLogin, ativarSom, bip, minutosDesde, ico, foto } from './core.js';
 
 const { perfil } = await exigirLogin(['admin', 'bar']);
 
 const MIN_ATRASO = 10; // minutos até o card ficar vermelho
-let pedidos = [];
+let pedidos = [];   // na fila (novo / preparando)
+let feitos = [];    // prontos nos últimos 30 min
+let fotos = {};     // produto_id -> produto (foto)
 let idsConhecidos = new Set();
 let primeiraCarga = true;
 
@@ -16,15 +18,23 @@ btnSom.addEventListener('click', () => {
   btnSom.classList.remove('primary');
 });
 
+async function carregarFotos() {
+  const prods = await q(sb.from('produtos').select('id,nome,foto_url,categorias(nome)'));
+  fotos = Object.fromEntries(prods.map((p) => [p.id, p]));
+}
+
 async function carregar() {
   const desde = new Date(Date.now() - 12 * 3600 * 1000).toISOString(); // últimas 12h
-  pedidos = await q(sb.from('pedidos')
-    .select('id,numero,status,observacao,criado_em,atualizado_em,garcom_id, perfis:garcom_id(nome), comandas(cliente_nome, mesas(numero,nome)), itens_pedido(id,produto_nome,quantidade,observacao,cancelado)')
-    .in('status', ['novo', 'preparando', 'pronto'])
-    .gte('criado_em', desde)
-    .order('criado_em'));
+  const sel = 'id,numero,status,observacao,criado_em,atualizado_em,garcom_id, perfis:garcom_id(nome), comandas(cliente_nome, mesas(numero,nome)), itens_pedido(id,produto_id,produto_nome,quantidade,observacao,cancelado)';
+  const [fila, prontos] = await Promise.all([
+    q(sb.from('pedidos').select(sel).in('status', ['novo', 'preparando']).gte('criado_em', desde).order('criado_em')),
+    q(sb.from('pedidos').select(sel).eq('status', 'pronto')
+      .gte('atualizado_em', new Date(Date.now() - 30 * 60000).toISOString()).order('atualizado_em', { ascending: false }).limit(8)),
+  ]);
+  pedidos = fila;
+  feitos = prontos;
 
-  const novos = pedidos.filter((p) => p.status === 'novo' && !idsConhecidos.has(p.id));
+  const novos = pedidos.filter((p) => !idsConhecidos.has(p.id));
   if (!primeiraCarga && novos.length) {
     bip(2);
     toast(`Novo pedido #${novos.map((n) => n.numero).join(', #')}`);
@@ -42,48 +52,47 @@ function onde(p) {
   return partes.join(' · ') || 'Balcão';
 }
 
-const PROXIMO = {
-  novo: { status: 'preparando', txt: 'Começar preparo', icone: 'play', cls: 'primary' },
-  preparando: { status: 'pronto', txt: 'Marcar pronto', icone: 'check', cls: 'good' },
-  pronto: { status: 'entregue', txt: 'Entregue', icone: 'send', cls: '' },
-};
-
-function card(p) {
+function card(p, i) {
   const min = minutosDesde(p.criado_em);
-  const itens = (p.itens_pedido || []).filter((i) => !i.cancelado);
-  const atrasado = p.status !== 'pronto' && min >= MIN_ATRASO;
-  const prox = PROXIMO[p.status];
-  return `<article class="ticket ${p.status} ${atrasado ? 'atrasado' : ''}">
+  const itens = (p.itens_pedido || []).filter((it) => !it.cancelado);
+  const atrasado = min >= MIN_ATRASO;
+  return `<article class="ticket ${i === 0 ? 'primeiro' : ''} ${atrasado ? 'atrasado' : ''}">
     <div class="head">
-      <div><div class="numero">#${p.numero}</div><div class="onde">${esc(onde(p))}</div>
-        <div class="subtle">${esc(p.perfis?.nome || '')}</div></div>
+      <div><div class="ordem">${i === 0 ? 'Próximo' : `${i + 1}º da fila`}</div>
+        <div class="numero">#${p.numero} <span class="onde">· ${esc(onde(p))}</span></div>
+        <div class="subtle">${esc(p.perfis?.nome || '')} · ${new Date(p.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div></div>
       <span class="tempo">${ico('clock', 'sm')} ${min} min</span>
     </div>
-    <ul class="itens">${itens.map((i) => `<li><b>${i.quantidade}×</b>${esc(i.produto_nome)}
-      ${i.observacao ? `<div class="obs">${ico('alert', 'sm')} ${esc(i.observacao)}</div>` : ''}</li>`).join('')}</ul>
+    <ul class="itens">${itens.map((it) => `<li>${foto(fotos[it.produto_id] || { nome: it.produto_nome })}
+      <div><b>${it.quantidade}×</b> ${esc(it.produto_nome)}
+      ${it.observacao ? `<div class="obs">${ico('alert', 'sm')} ${esc(it.observacao)}</div>` : ''}</div></li>`).join('')}</ul>
     ${p.observacao ? `<div class="obs" style="margin-bottom:12px">${ico('note', 'sm')} ${esc(p.observacao)}</div>` : ''}
-    <div class="acoes">
-      <button class="${prox.cls}" data-id="${p.id}" data-st="${prox.status}">${ico(prox.icone, 'sm')} ${prox.txt}</button>
-      ${p.status !== 'novo' ? `<button class="icon" style="height:48px;width:48px" data-id="${p.id}" data-st="${p.status === 'pronto' ? 'preparando' : 'novo'}" title="Voltar etapa">${ico('undo', 'sm')}</button>` : ''}
-    </div>
+    <button class="good confirmar" data-ok="${p.id}">${ico('check')} Confirmar · pronto</button>
   </article>`;
 }
 
-const VAZIO = { novo: 'Nenhum pedido novo', preparando: 'Nada em preparo', pronto: 'Nada aguardando retirada' };
-
 function render() {
-  for (const s of ['novo', 'preparando', 'pronto']) {
-    const lista = pedidos.filter((p) => p.status === s);
-    $(`#col-${s}`).innerHTML = lista.map(card).join('') || `<div class="kds-vazio">${VAZIO[s]}</div>`;
-    $(`#c-${s}`).textContent = lista.length;
-  }
-  $$('[data-st]').forEach((b) => b.addEventListener('click', async () => {
-    b.disabled = true;
-    try {
-      await rpc('mudar_status_pedido', { p_pedido_id: b.dataset.id, p_status: b.dataset.st });
-      await carregar();
-    } catch { b.disabled = false; }
-  }));
+  $('#qtd').textContent = pedidos.length;
+  $('#fila').innerHTML = pedidos.length ? pedidos.map(card).join('')
+    : `<div class="bar-vazio" style="grid-column:1/-1"><div class="empty-ico">${ico('check', 'lg')}</div>
+        <b>Tudo em dia</b>Nenhum pedido esperando. Os novos aparecem aqui sozinhos.</div>`;
+
+  $('#feitos-box').classList.toggle('hidden', !feitos.length);
+  $('#feitos').innerHTML = feitos.map((p) => `<div class="feito"><b>#${p.numero}</b> ${esc(onde(p))}
+    <button class="small ghost" data-desfazer="${p.id}">${ico('undo', 'sm')} Desfazer</button></div>`).join('');
+
+  $$('[data-ok]').forEach((b) => b.addEventListener('click', () => mudar(b, b.dataset.ok, 'pronto')));
+  $$('[data-desfazer]').forEach((b) => b.addEventListener('click', () => mudar(b, b.dataset.desfazer, 'novo')));
+}
+
+async function mudar(btn, id, status) {
+  btn.disabled = true;
+  try {
+    await rpc('mudar_status_pedido', { p_pedido_id: id, p_status: status });
+    if (status === 'pronto') idsConhecidos.delete(id);
+    else idsConhecidos.add(id);
+    await carregar();
+  } catch { btn.disabled = false; }
 }
 
 // tempo real: qualquer mudança em pedidos/itens recarrega
@@ -108,4 +117,5 @@ setInterval(render, 30000);
 // tela não apaga (tablet fixo no balcão)
 try { await navigator.wakeLock?.request('screen'); } catch { /* sem suporte */ }
 
+await carregarFotos();
 await carregar();

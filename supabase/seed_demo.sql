@@ -207,6 +207,24 @@ begin
   insert into produtos (bar_id, categoria_id, nome, descricao, preco, ativo)
   select v_bar, id, 'Negroni', 'Fora de linha', 38.00, false from categorias where bar_id = v_bar and nome = 'Drinks';
 
+  -- custo informado pelo dono (não é estimado)
+  update produtos pr set custo = v.custo
+  from (values ('Heineken long neck', 5.20), ('Stella Artois long neck', 5.50), ('Original 600ml', 7.80),
+               ('Chopp Brahma 300ml', 4.20), ('Balde 5 Heineken', 26.00), ('Caipirinha de limão', 4.50),
+               ('Caipirinha de maracujá', 5.00), ('Caipiroska de morango', 8.50), ('Gin tônica', 11.50),
+               ('Mojito', 5.50), ('Aperol Spritz', 12.50), ('Dose Jack Daniel''s', 11.00), ('Dose de tequila', 7.50),
+               ('Dose de cachaça', 3.00), ('Refrigerante lata', 2.60), ('Água mineral', 1.10), ('Água com gás', 1.40),
+               ('Red Bull', 6.50), ('Batata frita', 8.00), ('Calabresa acebolada', 15.00), ('Frango a passarinho', 12.00),
+               ('Espeto de queijo coalho', 2.80)) as v(nome, custo)
+  where pr.bar_id = v_bar and pr.nome = v.nome;
+
+  -- fotos ilustrativas dos produtos
+  update produtos pr set foto_url = v.url
+  from (values
+    -- FOTOS
+    ('', '')) as v(nome, url)
+  where pr.bar_id = v_bar and pr.nome = v.nome and v.url <> '';
+
   insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
   select v_bar, pr.id, ins.id, (f.value)::numeric
   from _prod p
@@ -217,8 +235,7 @@ begin
   -- tabela de sorteio ponderado
   create temp table _sorteio on commit drop as
   select pr.id, pr.nome, pr.preco,
-         coalesce((select sum(ft.quantidade * i.custo_unitario) from ficha_tecnica ft
-                   join insumos i on i.id = ft.insumo_id where ft.produto_id = pr.id), 0) as custo,
+         coalesce(pr.custo, 0) as custo,
          sum(p.peso) over (order by p.peso desc, pr.nome)::numeric / sum(p.peso) over () as acum
   from _prod p join produtos pr on pr.bar_id = v_bar and pr.nome = p.nome;
 
@@ -336,7 +353,7 @@ begin
     insert into comandas (bar_id, mesa_id, garcom_id, status, aberta_em)
     values (v_bar, v_mesa, v_garcom, 'aberta', v_abre) returning id into v_comanda;
 
-    v_status := (array['novo','novo','novo','preparando','preparando','preparando','pronto','pronto','entregue'])[i];
+    v_status := (array['novo','novo','novo','novo','novo','novo','pronto','pronto','entregue'])[i];
     -- pedido antigo já entregue + pedido atual no status da vez
     for j in 1..2 loop
       v_t := case when j = 1 then v_abre + interval '2 minutes'

@@ -8,10 +8,12 @@ Garçom anota no celular → pedido aparece na hora na tela do bar → estoque b
 comanda-bar/
 ├── supabase/schema.sql     ← banco inteiro (tabelas, segurança, regras, relatórios)
 ├── supabase/seed_demo.sql  ← dados de demonstração (opcional)
+├── supabase/atualizacao_v2.sql ← rode se já tinha o banco antigo
 └── web/                    ← site (sobe na Vercel)
     ├── index.html          login / criar bar / entrar com código
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
-    ├── bar.html            tela do bar (pedidos ao vivo, com som)
+    ├── bar.html            tela do bar: fila única, botão Confirmar (login de bartender)
+    ├── historico.html      todas as comandas (mesa e balcão), com detalhes
     ├── admin.html          cardápio, ficha técnica, estoque, mesas, equipe
     ├── relatorios.html     faturamento, CMV, lucro, top produtos, pagamentos, garçons
     └── js/config.js        ← COLOCAR URL E CHAVE DO SUPABASE AQUI
@@ -46,6 +48,11 @@ Testar local: `cd web && python -m http.server 8080` → abra http://localhost:8
 3. **Root Directory: `web`** · Framework Preset: **Other** · sem build command.
 4. Deploy.
 
+## Já usava a versão anterior?
+
+Rode `supabase/atualizacao_v2.sql` no SQL Editor (uma vez). Ele adiciona:
+custo do produto (você informa), foto do produto e o histórico de comandas.
+
 ## Dados de demonstração (opcional)
 
 Para ver o app cheio de dados (30 dias de vendas, estoque, equipe, pedidos na tela do bar):
@@ -69,7 +76,8 @@ Rodar de novo apaga o demo e recria com datas atualizadas.
 2. **Gestão → Estoque**: cadastre insumos (Cachaça em ml, Limão em un...) e lance a **Entrada** com quantidade e valor pago.
 3. **Gestão → Cardápio**: crie categorias e produtos.
    - Revenda (cerveja, refri): marque *"É revenda"* → cria insumo e ficha sozinho.
-   - Drinks: clique em **Ficha** e diga quanto de cada insumo sai por dose.
+   - Informe o **custo** de cada produto (usado no lucro e na margem) e, se quiser, o link de uma **foto**.
+   - Drinks: clique em **Ficha** e diga quanto de cada insumo sai por dose (só para baixar estoque).
 4. **Gestão → Equipe**: passe o código (ex: `A1B2C3`) aos funcionários. Eles criam conta, digitam o código, e você escolhe a função:
    - **Garçom** → abre comanda, lança pedido, fecha conta
    - **Bartender** → só a tela do bar
@@ -81,7 +89,7 @@ Rodar de novo apaga o demo e recria com datas atualizadas.
 
 | Regra | Onde |
 |---|---|
-| Preço e custo copiados na hora do pedido (mudar preço não altera venda antiga) | `criar_pedido` |
+| Preço e custo (informado no produto) copiados na hora do pedido | `criar_pedido` |
 | Estoque baixa pela ficha técnica ao enviar pedido | `criar_pedido` |
 | Cancelou item → estoque volta exatamente o que saiu | `_estornar_item` |
 | Garçom só cancela item se o pedido ainda está "novo" | `cancelar_item` |
