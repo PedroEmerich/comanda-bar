@@ -9,6 +9,7 @@ comanda-bar/
 ├── supabase/schema.sql     ← banco inteiro (tabelas, segurança, regras, relatórios)
 ├── supabase/seed_demo.sql  ← dados de demonstração (opcional)
 ├── supabase/atualizacao_v2.sql ← rode se já tinha o banco antigo
+├── supabase/fotos_produtos.sql ← liga as fotos de web/img/produtos aos produtos
 └── web/                    ← site (sobe na Vercel)
     ├── index.html          login / criar bar / entrar com código
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
@@ -69,6 +70,9 @@ Para ver o app cheio de dados (30 dias de vendas, estoque, equipe, pedidos na te
 
 O demo cria um bar **separado** ("Boteco da Esquina"). Seu bar real não é alterado.
 Rodar de novo apaga o demo e recria com datas atualizadas.
+
+Só quer as fotos? Rode `supabase/fotos_produtos.sql`. Ele coloca a foto pelo nome do produto
+(Heineken long neck, Mojito, Batata frita...) e não troca foto que você já colocou.
 
 ## 4. Primeiro uso
 

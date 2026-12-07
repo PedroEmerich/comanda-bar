@@ -221,28 +221,30 @@ begin
   -- fotos ilustrativas dos produtos
   update produtos pr set foto_url = v.url
   from (values
-    -- fonte: Wikimedia Commons
-    ('Heineken long neck', 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Heineken_Bottle.jpg/500px-Heineken_Bottle.jpg'),
-    ('Stella Artois long neck', 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Stella_Artois_bottle.jpg/500px-Stella_Artois_bottle.jpg'),
-    ('Original 600ml', 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Antarctica_Original_pilsner_in_600_ml_bottles,_S%C3%A3o_Paulo_state.jpg/500px-Antarctica_Original_pilsner_in_600_ml_bottles,_S%C3%A3o_Paulo_state.jpg'),
-    ('Chopp Brahma 300ml', 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Lager.jpg/500px-Lager.jpg'),
-    ('Balde 5 Heineken', 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f4/Bucket_of_beer_on_ice.jpg/500px-Bucket_of_beer_on_ice.jpg'),
-    ('Caipirinha de limão', 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Caipirinha_2007.JPG/500px-Caipirinha_2007.JPG'),
-    ('Caipirinha de maracujá', 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/Maracuj%C3%A1_Caipiroska.jpg/500px-Maracuj%C3%A1_Caipiroska.jpg'),
-    ('Caipiroska de morango', 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Caipiroska_Morango_e_Maracuj%C3%A1.jpg/500px-Caipiroska_Morango_e_Maracuj%C3%A1.jpg'),
-    ('Gin tônica', 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Gin_and_tonic_cocktail_with_wedge_of_lime.jpg/500px-Gin_and_tonic_cocktail_with_wedge_of_lime.jpg'),
-    ('Mojito', 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Mojito,_Mazatl%C3%A1n,_30_de_noviembre_de_2022.jpg/500px-Mojito,_Mazatl%C3%A1n,_30_de_noviembre_de_2022.jpg'),
-    ('Aperol Spritz', 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Aperol_Spritz_-_Santa_Ynez_Kitchen_-_Sarah_Stierch.jpg/500px-Aperol_Spritz_-_Santa_Ynez_Kitchen_-_Sarah_Stierch.jpg'),
-    ('Dose Jack Daniel''s', 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Jack_daniels_bottle.jpg/500px-Jack_daniels_bottle.jpg'),
-    ('Dose de tequila', 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Tequila_shots.jpg/500px-Tequila_shots.jpg'),
-    ('Refrigerante lata', 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Lata_de_Guaran%C3%A1_Antarctica.jpg/500px-Lata_de_Guaran%C3%A1_Antarctica.jpg'),
-    ('Água mineral', 'https://upload.wikimedia.org/wikipedia/commons/0/02/Stilles_Mineralwasser.jpg'),
-    ('Água com gás', 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/San_Pellegrino_mineral_water.jpg/500px-San_Pellegrino_mineral_water.jpg'),
-    ('Red Bull', 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Red_Bull_energy_drinks.jpg/500px-Red_Bull_energy_drinks.jpg'),
-    ('Batata frita', 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Truffle_oil_french_fries_(33024792848).jpg/500px-Truffle_oil_french_fries_(33024792848).jpg'),
-    ('Frango a passarinho', 'https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Frango.%C3%A0.passarinho.2.jpg/500px-Frango.%C3%A0.passarinho.2.jpg'),
-    ('Espeto de queijo coalho', 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Queijo_coalho.jpg/500px-Queijo_coalho.jpg'),
-    ('Negroni', 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Negroni_on_the_Rocks.jpg/500px-Negroni_on_the_Rocks.jpg')) as v(nome, url)
+    -- arquivos em web/img/produtos
+    ('Heineken long neck', 'img/produtos/heineken.jpg'),
+    ('Stella Artois long neck', 'img/produtos/stella.jpg'),
+    ('Original 600ml', 'img/produtos/original-600.jpg'),
+    ('Chopp Brahma 300ml', 'img/produtos/chopp.jpg'),
+    ('Balde 5 Heineken', 'img/produtos/balde-heineken.jpg'),
+    ('Caipirinha de limão', 'img/produtos/caipirinha-limao.jpg'),
+    ('Caipirinha de maracujá', 'img/produtos/caipirinha-maracuja.jpg'),
+    ('Caipiroska de morango', 'img/produtos/caipiroska-morango.jpg'),
+    ('Gin tônica', 'img/produtos/gin-tonica.jpg'),
+    ('Mojito', 'img/produtos/mojito.jpg'),
+    ('Aperol Spritz', 'img/produtos/aperol.jpg'),
+    ('Dose Jack Daniel''s', 'img/produtos/jack.jpg'),
+    ('Dose de tequila', 'img/produtos/tequila.jpg'),
+    ('Dose de cachaça', 'img/produtos/cachaca.jpg'),
+    ('Refrigerante lata', 'img/produtos/refri-lata.jpg'),
+    ('Água mineral', 'img/produtos/agua.jpg'),
+    ('Água com gás', 'img/produtos/agua-gas.jpg'),
+    ('Red Bull', 'img/produtos/redbull.jpg'),
+    ('Batata frita', 'img/produtos/batata.jpg'),
+    ('Calabresa acebolada', 'img/produtos/calabresa.jpg'),
+    ('Frango a passarinho', 'img/produtos/frango-passarinho.jpg'),
+    ('Espeto de queijo coalho', 'img/produtos/queijo-coalho.jpg'),
+    ('Negroni', 'img/produtos/negroni.jpg')) as v(nome, url)
   where pr.bar_id = v_bar and pr.nome = v.nome and v.url <> '';
 
   insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
