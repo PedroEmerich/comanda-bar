@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Histórico · Comanda Digital</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0a0c10">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <div class="titles"><div class="eyebrow">Registro</div><h1>Histórico de comandas</h1>
+        <p id="periodo-txt">Todas as comandas: mesas e balcão, abertas, fechadas e canceladas.</p></div>
+    </div>
+    <div class="filter-bar">
+      <div class="tabs" id="presets">
+        <button data-p="hoje" class="ativo">Hoje</button>
+        <button data-p="ontem">Ontem</button>
+        <button data-p="7">7 dias</button>
+        <button data-p="30">30 dias</button>
+      </div>
+      <div class="datas">
+        <input type="date" id="ini" aria-label="Data inicial">
+        <span class="subtle">até</span>
+        <input type="date" id="fim" aria-label="Data final">
+        <button class="primary small" id="filtrar">Aplicar</button>
+      </div>
+    </div>
+    <div id="hist"><div class="loading"><span class="spinner"></span>Carregando...</div></div>
+  </main>
+  <script type="module" src="js/historico.js"></script>
+</body>
+</html>

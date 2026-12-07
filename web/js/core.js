@@ -97,6 +97,9 @@ const ICONES = {
   note: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/>',
   zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
   table: '<path d="M3 9h18"/><path d="M3 15h18"/><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/>',
+  utensils: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  beer: '<path d="M17 11h1a3 3 0 0 1 0 6h-1"/><path d="M9 12v6"/><path d="M13 12v6"/><path d="M14 7.5c-1 0-1.44.5-3 .5s-2-.5-3-.5-1.72.5-2.5.5a2.5 2.5 0 0 1 0-5c.78 0 1.57.5 2.5.5S9.44 2 11 2s2 1.5 3 1.5 1.72-.5 2.5-.5a2.5 2.5 0 0 1 0 5c-.78 0-1.5-.5-2.5-.5Z"/><path d="M5 8v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/>',
+  cup: '<path d="M8 2h8l-1 20H9Z"/><path d="M8.5 9h7"/>',
   calendar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
 };
 export function ico(nome, cls = '') {
@@ -109,7 +112,23 @@ export const vazio = (titulo, texto = '', icone = 'info') =>
 export const carregando = (txt = 'Carregando...') => `<div class="loading"><span class="spinner"></span>${esc(txt)}</div>`;
 export const iniciais = (nome) => String(nome || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
 export const NOMES_PAPEL = { admin: 'Administrador', garcom: 'Garçom', bar: 'Bartender', caixa: 'Caixa', pendente: 'Pendente' };
-export const NOMES_STATUS = { novo: 'Novo', preparando: 'Preparando', pronto: 'Pronto', entregue: 'Entregue', cancelado: 'Cancelado' };
+export const NOMES_STATUS = { novo: 'No bar', preparando: 'No bar', pronto: 'Pronto', entregue: 'Entregue', cancelado: 'Cancelado' };
+
+// Foto do produto (com ícone se não tiver foto ou o link quebrar)
+const ICONE_CAT = (cat = '') => {
+  const c = cat.toLowerCase();
+  if (c.includes('petisc') || c.includes('comida') || c.includes('porç')) return 'utensils';
+  if (c.includes('cerve')) return 'beer';
+  if (c.includes('sem')) return 'cup';
+  return 'logo';
+};
+export function foto(p, cls = '') {
+  const cat = p.categorias?.nome || p.categoria || '';
+  const ph = `<span class="foto-ph">${ico(ICONE_CAT(cat))}</span>`;
+  if (!p.foto_url) return `<span class="foto ${cls}">${ph}</span>`;
+  return `<span class="foto ${cls}"><img src="${esc(p.foto_url)}" alt="${esc(p.nome)}" loading="lazy" referrerpolicy="no-referrer"
+    onerror="this.replaceWith(this.nextElementSibling.content.cloneNode(true))"><template>${ph}</template></span>`;
+}
 
 // ---------- modal ----------
 // Estrutura: dlg({ titulo, sub, corpo, rodape }) -> HTML pronto
@@ -182,7 +201,7 @@ export const PAGINA_DO_PAPEL = {
 
 const MENU = [
   { href: 'garcom.html', txt: 'Comandas', icone: 'comandas', papeis: ['admin', 'garcom', 'caixa'] },
-  { href: 'bar.html', txt: 'Tela do bar', icone: 'bar', papeis: ['admin', 'bar'] },
+  { href: 'historico.html', txt: 'Histórico', icone: 'history', papeis: ['admin', 'garcom', 'caixa'] },
   { href: 'admin.html', txt: 'Gestão', icone: 'gestao', papeis: ['admin'] },
   { href: 'relatorios.html', txt: 'Relatórios', icone: 'relatorios', papeis: ['admin'] },
 ];
@@ -212,6 +231,7 @@ export async function exigirLogin(papeisPermitidos) {
 
 // Monta o layout: sidebar (desktop), topo + barra inferior (celular).
 function montarShell(perfil, bar) {
+  if (perfil.papel === 'bar') return montarSolo(perfil, bar);
   const atual = location.pathname.split('/').pop() || 'index.html';
   const itens = MENU.filter((m) => m.papeis.includes(perfil.papel));
   const ativo = (m) => (atual === m.href || atual === m.href.replace('.html', '') ? 'ativo' : '');
@@ -246,6 +266,19 @@ function montarShell(perfil, bar) {
   shell.querySelectorAll('[data-sair]').forEach((b) => b.addEventListener('click', async () => {
     await sb.auth.signOut(); location.href = 'index.html';
   }));
+}
+
+// Bartender: tela única, só topo com nome do bar e sair
+function montarSolo(perfil, bar) {
+  const topo = document.createElement('header');
+  topo.className = 'solo-top';
+  topo.innerHTML = `<div class="brand" style="padding:0"><div class="brand-logo">${ico('logo')}</div>
+      <div class="brand-txt"><b>${esc(bar?.nome || 'Bar')}</b><span>Tela do bar</span></div></div>
+    <div class="row" style="flex-wrap:nowrap">
+      <div class="avatar" title="${esc(perfil.nome)}">${esc(iniciais(perfil.nome))}</div>
+      <button class="small ghost" data-sair>${ico('sair', 'sm')} Sair</button></div>`;
+  document.body.prepend(topo);
+  topo.querySelector('[data-sair]').addEventListener('click', async () => { await sb.auth.signOut(); location.href = 'index.html'; });
 }
 
 // PWA

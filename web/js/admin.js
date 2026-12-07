@@ -1,5 +1,5 @@
 import {
-  sb, $, $$, esc, brl, num, toast, rpc, q, modal, dlg, confirmar, exigirLogin, ico, vazio, carregando, iniciais, NOMES_PAPEL,
+  sb, $, $$, esc, brl, num, toast, rpc, q, modal, dlg, confirmar, exigirLogin, ico, vazio, carregando, iniciais, NOMES_PAPEL, foto,
 } from './core.js';
 
 const ctx = await exigirLogin(['admin']);
@@ -39,15 +39,13 @@ async function abaCardapio() {
     q(sb.from('ficha_tecnica').select('*')),
     q(sb.from('insumos').select('id,nome,unidade,custo_unitario')),
   ]);
-  const custoProd = (id) => fichas.filter((f) => f.produto_id === id).reduce((s, f) => {
-    const ins = insumos.find((i) => i.id === f.insumo_id);
-    return s + Number(f.quantidade) * Number(ins?.custo_unitario || 0);
-  }, 0);
   const nomeCat = (id) => cats.find((c) => c.id === id)?.nome || '—';
+  const temCusto = (p) => p.custo !== null && p.custo !== undefined;
+  const margemDe = (p) => (p.preco > 0 ? ((p.preco - Number(p.custo)) / p.preco) * 100 : 0);
   const ativos = prods.filter((p) => p.ativo);
   const semFicha = ativos.filter((p) => !fichas.some((f) => f.produto_id === p.id));
-  const margens = ativos.filter((p) => p.preco > 0 && fichas.some((f) => f.produto_id === p.id))
-    .map((p) => ((p.preco - custoProd(p.id)) / p.preco) * 100);
+  const semCusto = ativos.filter((p) => !temCusto(p));
+  const margens = ativos.filter((p) => p.preco > 0 && temCusto(p)).map(margemDe);
   const margemMedia = margens.length ? margens.reduce((a, b) => a + b, 0) / margens.length : 0;
 
   // agrupa produtos por categoria
@@ -57,32 +55,32 @@ async function abaCardapio() {
   box.innerHTML = `
     <div class="grid grid-kpi">
       ${kpi('Produtos ativos', ativos.length, 'list', `${prods.length - ativos.length} inativos`)}
-      ${kpi('Categorias', cats.length, 'comandas')}
-      ${kpi('Margem média', num(margemMedia, 0) + '%', 'percent', 'sobre preço de venda')}
+      ${kpi('Margem média', num(margemMedia, 0) + '%', 'percent', 'pelo custo que você informou')}
+      ${kpi('Sem custo informado', semCusto.length, 'money', semCusto.length ? 'margem não calculada' : 'tudo certo')}
       ${kpi('Sem ficha técnica', semFicha.length, 'alert', semFicha.length ? 'não baixam estoque' : 'tudo certo')}
     </div>
 
     <div class="grid grid-side mt">
       <div class="card flush">
-        <div class="card-head"><div><h2>Produtos</h2><p>Preço, custo pela ficha técnica e margem.</p></div>
+        <div class="card-head"><div><h2>Produtos</h2><p>Preço, custo informado por você e margem.</p></div>
           <button class="primary" id="novo-prod">${ico('plus')} Novo produto</button></div>
         ${prods.length ? `<div class="table-wrap"><table>
-          <thead><tr><th>Produto</th><th class="num">Preço</th><th class="num">Custo</th><th class="num">Margem</th><th>Ficha</th><th></th></tr></thead>
+          <thead><tr><th>Produto</th><th class="num">Preço</th><th class="num">Custo</th><th class="num">Margem</th><th>Estoque</th><th></th></tr></thead>
           <tbody>
           ${porCat.map(([cid, lista]) => `
             <tr><td colspan="6" style="background:var(--surface-2);padding:8px 16px" class="subtle"><b>${esc(cid ? nomeCat(cid) : 'Sem categoria')}</b> · ${lista.length}</td></tr>
             ${lista.map((p) => {
-              const custo = custoProd(p.id);
               const temFicha = fichas.some((f) => f.produto_id === p.id);
-              const margem = p.preco > 0 ? ((p.preco - custo) / p.preco) * 100 : 0;
+              const margem = margemDe(p);
               const corM = margem >= 65 ? 'ok' : margem >= 45 ? 'warn' : 'crit';
               return `<tr class="${p.ativo ? '' : 'off'}">
-                <td><div class="cell-main">${esc(p.nome)} ${p.ativo ? '' : '<span class="badge">inativo</span>'}</div>
-                  ${p.descricao ? `<div class="cell-sub">${esc(p.descricao)}</div>` : ''}</td>
+                <td><div class="row" style="flex-wrap:nowrap;gap:12px">${foto({ ...p, categoria: nomeCat(p.categoria_id) }, 'sm')}
+                  <div><div class="cell-main">${esc(p.nome)} ${p.ativo ? '' : '<span class="badge">inativo</span>'}</div>
+                  ${p.descricao ? `<div class="cell-sub">${esc(p.descricao)}</div>` : ''}</div></div></td>
                 <td class="num"><b>${brl(p.preco)}</b></td>
-                <td class="num">${temFicha ? brl(custo) : '<span class="subtle">—</span>'}</td>
-                <td class="num">${temFicha ? `<span class="badge ${corM}">${num(margem, 0)}%</span>` : '<span class="subtle">—</span>'}</td>
-                <td>${temFicha ? `<span class="badge ok">${ico('check', 'sm')} ok</span>` : '<span class="badge warn">sem ficha</span>'}</td>
+                <td class="num">${temCusto(p) ? brl(p.custo) : '<span class="badge warn">informar</span>'}</td>
+                <td class="num">${temCusto(p) ? `<span class="badge ${corM}">${num(margem, 0)}%</span>` : '<span class="subtle">—</span>'}</td>
+                <td>${temFicha ? `<span class="badge ok">${ico('check', 'sm')} baixa</span>` : '<span class="badge">sem ficha</span>'}</td>
                 <td class="acoes">
                   <button class="small" data-ficha="${p.id}">${ico('box', 'sm')} Ficha</button>
                   <button class="small icon ghost" data-eprod="${p.id}" title="Editar">${ico('edit', 'sm')}</button></td></tr>`;
@@ -150,18 +148,41 @@ function formProduto(p, cats) {
           ${cats.map((c) => `<option value="${c.id}" ${p?.categoria_id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div>
         <div class="field grow"><label>Preço de venda (R$)</label><input id="p-preco" type="number" step="0.01" min="0" value="${p?.preco ?? ''}" placeholder="0,00"></div>
       </div>
+      <div class="row" style="gap:12px;align-items:flex-start">
+        <div class="field grow"><label>Custo do produto (R$)</label><input id="p-custo" type="number" step="0.01" min="0" value="${p?.custo ?? ''}" placeholder="Quanto custa pra você">
+          <div class="hint" id="p-margem">Usado no lucro e na margem.</div></div>
+      </div>
+      <div class="field"><label>Foto (link da imagem)</label><input id="p-foto" value="${esc(p?.foto_url || '')}" placeholder="https://...jpg">
+        <div class="hint">Cole o endereço de uma foto do produto (botão direito na imagem → copiar endereço).</div></div>
+      <div class="foto-preview" id="p-prev"></div>
       <div class="field"><label>Descrição (opcional)</label><input id="p-desc" value="${esc(p?.descricao || '')}" placeholder="Aparece no cardápio do garçom"></div>
       ${p ? `<label class="check"><input type="checkbox" id="p-ativo" ${p.ativo ? 'checked' : ''}> Ativo no cardápio</label>`
         : `<label class="check"><input type="checkbox" id="p-revenda">
           <span>É revenda (cerveja, refri, água)<div class="hint" style="margin:0">Cria insumo igual e baixa 1 un por venda.</div></span></label>`}`,
     rodape: rodapeSalvar(),
   }), {
-    onOpen: (el, fechar) => $('#ok', el).addEventListener('click', async () => {
+    onOpen: (el, fechar) => {
+      const prev = () => {
+        const url = $('#p-foto', el).value.trim();
+        $('#p-prev', el).innerHTML = url ? foto({ nome: $('#p-nome', el).value, foto_url: url }, 'lg') : '';
+      };
+      const marg = () => {
+        const pr = Number($('#p-preco', el).value), cu = $('#p-custo', el).value;
+        $('#p-margem', el).textContent = cu !== '' && pr > 0 ? `Margem: ${num(((pr - Number(cu)) / pr) * 100, 0)}% · lucro ${brl(pr - Number(cu))} por unidade` : 'Usado no lucro e na margem.';
+      };
+      $('#p-foto', el).addEventListener('change', prev);
+      $('#p-foto', el).addEventListener('input', prev);
+      $('#p-preco', el).addEventListener('input', marg);
+      $('#p-custo', el).addEventListener('input', marg);
+      prev(); marg();
+      $('#ok', el).addEventListener('click', async () => {
       const dados = {
         nome: $('#p-nome', el).value.trim(),
         categoria_id: $('#p-cat', el).value || null,
         preco: Number($('#p-preco', el).value),
         descricao: $('#p-desc', el).value.trim() || null,
+        custo: $('#p-custo', el).value === '' ? null : Number($('#p-custo', el).value),
+        foto_url: $('#p-foto', el).value.trim() || null,
       };
       if (!dados.nome || !(dados.preco >= 0) || $('#p-preco', el).value === '') return toast('Preencha nome e preço', 'erro');
       if (p) {
@@ -176,7 +197,8 @@ function formProduto(p, cats) {
         }
       }
       fechar(); abaCardapio();
-    }),
+    });
+    },
   });
 }
 
@@ -191,21 +213,14 @@ function formFicha(prod, ficha, insumos) {
 
   modal(dlg({
     titulo: 'Ficha técnica',
-    sub: `${esc(prod.nome)} · quanto de cada insumo sai em 1 unidade`,
+    sub: `${esc(prod.nome)} · o que sai do estoque a cada unidade vendida`,
     corpo: `<div id="linhas">${(ficha.length ? ficha : [{}]).map(linha).join('')}</div>
       <button class="small ghost" id="mais">${ico('plus', 'sm')} Adicionar insumo</button>
-      <div class="row between" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
-        <span class="muted">Custo estimado</span><b id="custo" class="tnum"></b></div>`,
+`,
     rodape: rodapeSalvar('Salvar ficha'),
   }), {
     onOpen: (el, fechar) => {
-      const calc = () => {
-        const c = $$('.ficha-linha', el).reduce((s, r) => {
-          const ins = insumos.find((i) => i.id === r.querySelector('select').value);
-          return s + Number(r.querySelector('input').value || 0) * Number(ins?.custo_unitario || 0);
-        }, 0);
-        $('#custo', el).textContent = `${brl(c)} · margem ${prod.preco > 0 ? num(((prod.preco - c) / prod.preco) * 100, 0) : 0}%`;
-      };
+      const calc = () => {};
       const ligar = () => {
         $$('[data-rm]', el).forEach((b) => { b.onclick = () => { b.parentElement.remove(); calc(); }; });
         $$('.ficha-linha select, .ficha-linha input', el).forEach((x) => { x.oninput = calc; });

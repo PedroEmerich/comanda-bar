@@ -1,6 +1,6 @@
 import {
   sb, $, $$, esc, brl, toast, rpc, q, modal, dlg, confirmar, exigirLogin, ativarSom, bip, minutosDesde,
-  ico, vazio, NOMES_STATUS,
+  ico, vazio, NOMES_STATUS, foto,
 } from './core.js';
 
 const { perfil, bar } = await exigirLogin(['admin', 'garcom', 'caixa']);
@@ -29,7 +29,7 @@ const tempo = (iso) => {
 async function carregarBase() {
   const [mesas, produtos] = await Promise.all([
     q(sb.from('mesas').select('*').eq('ativa', true).order('numero')),
-    q(sb.from('produtos').select('id,nome,preco,descricao,categoria_id,categorias(nome,ordem)').eq('ativo', true).order('nome')),
+    q(sb.from('produtos').select('id,nome,preco,descricao,foto_url,categoria_id,categorias(nome,ordem)').eq('ativo', true).order('nome')),
   ]);
   st.mesas = mesas;
   st.produtos = produtos;
@@ -320,13 +320,16 @@ function renderLista() {
       <div class="menu-list">${itens.map((p) => {
         const n = st.carrinho.get(p.id)?.qtd || 0;
         return `<div class="produto ${n ? 'sel' : ''}">
-          <div class="grow"><div class="nome">${esc(p.nome)}</div>
-            ${p.descricao ? `<div class="desc">${esc(p.descricao)}</div>` : ''}
-            <div class="preco">${brl(p.preco)}</div></div>
-          <div class="qtd">
-            <button data-menos="${p.id}" ${n ? '' : 'disabled'} aria-label="Menos">${ico('minus', 'sm')}</button>
-            <span>${n}</span>
-            <button class="mais" data-mais="${p.id}" aria-label="Mais">${ico('plus', 'sm')}</button>
+          <div style="position:relative">${foto(p)}${n ? `<span class="qtd-badge">${n}</span>` : ''}</div>
+          <div class="corpo">
+            <div><div class="nome">${esc(p.nome)}</div>
+              ${p.descricao ? `<div class="desc">${esc(p.descricao)}</div>` : ''}</div>
+            <div class="linha"><span class="preco">${brl(p.preco)}</span>
+              <div class="qtd">
+                <button data-menos="${p.id}" ${n ? '' : 'disabled'} aria-label="Menos">${ico('minus', 'sm')}</button>
+                <span>${n}</span>
+                <button class="mais" data-mais="${p.id}" aria-label="Mais">${ico('plus', 'sm')}</button>
+              </div></div>
           </div></div>`;
       }).join('')}</div></div>`).join('')
     : `<div class="card mt">${vazio('Nada encontrado', st.produtos.length ? 'Tente outro nome.' : 'Cadastre produtos em Gestão → Cardápio.', 'search')}</div>`;
@@ -523,4 +526,7 @@ setInterval(async () => {
 // ---------------- início ----------------
 await carregarBase();
 await carregarAbertas();
-render();
+// link direto do histórico: garcom.html#comanda=ID
+const link = new URLSearchParams(location.hash.slice(1)).get('comanda');
+if (link) { history.replaceState(null, '', location.pathname); await abrirTelaComanda(link); } else render();
+

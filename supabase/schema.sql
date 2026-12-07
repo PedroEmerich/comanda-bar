@@ -56,11 +56,17 @@ create table if not exists produtos (
   nome          text not null,
   descricao     text,
   preco         numeric(10,2) not null check (preco >= 0),
+  custo         numeric(10,2) check (custo >= 0),        -- custo informado pelo dono
+  foto_url      text,
   ativo         boolean not null default true,
   criado_em     timestamptz not null default now(),
   unique (id, bar_id),
   foreign key (categoria_id, bar_id) references categorias(id, bar_id) on delete set null (categoria_id)
 );
+
+-- Bancos antigos: garante as colunas novas
+alter table produtos add column if not exists custo numeric(10,2) check (custo >= 0);
+alter table produtos add column if not exists foto_url text;
 
 -- Insumo = o que fica no estoque (garrafa, dose, limão, lata...)
 create table if not exists insumos (
@@ -416,9 +422,7 @@ begin
     where id = (v_item->>'produto_id')::uuid and bar_id = v_bar and ativo;
     if not found then raise exception 'Produto inválido ou inativo'; end if;
 
-    select coalesce(sum(f.quantidade * i.custo_unitario), 0) into v_custo
-    from ficha_tecnica f join insumos i on i.id = f.insumo_id
-    where f.produto_id = v_prod.id;
+    v_custo := coalesce(v_prod.custo, 0);  -- custo informado pelo dono
 
     insert into itens_pedido (bar_id, pedido_id, comanda_id, produto_id, produto_nome,
                               quantidade, preco_unitario, custo_unitario, observacao)
@@ -598,6 +602,24 @@ from comandas c
 left join mesas m  on m.id = c.mesa_id
 left join perfis p on p.id = c.garcom_id
 where c.status = 'aberta';
+
+-- Histórico: todas as comandas (mesa ou balcão), com nomes e totais
+create or replace view v_historico_comandas with (security_invoker = true) as
+select c.id, c.bar_id, c.status, c.mesa_id, m.numero as mesa_numero, m.nome as mesa_nome,
+       c.cliente_nome, c.garcom_id, g.nome as garcom_nome, f.nome as fechada_por_nome,
+       c.aberta_em, c.fechada_em, c.taxa_servico, c.desconto,
+       case when c.status = 'aberta' then a.sub else c.subtotal end as subtotal,
+       case when c.status = 'aberta' then a.sub else c.total end as total,
+       a.itens,
+       (select string_agg(distinct pg.forma, ',') from pagamentos pg where pg.comanda_id = c.id) as formas
+from comandas c
+left join mesas m  on m.id = c.mesa_id
+left join perfis g on g.id = c.garcom_id
+left join perfis f on f.id = c.fechada_por
+cross join lateral (
+  select coalesce(sum(i.quantidade * i.preco_unitario) filter (where not i.cancelado), 0) as sub,
+         coalesce(sum(i.quantidade) filter (where not i.cancelado), 0)::int as itens
+  from itens_pedido i where i.comanda_id = c.id) a;
 
 -- ---------------------------------------------------------------------
 -- 7. RELATÓRIOS (admin) - datas no fuso de São Paulo
