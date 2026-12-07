@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Comanda Digital - Entrar</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#191919">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="login-box">
+      <h1 style="text-align:center">🍸 Comanda Digital</h1>
+
+      <!-- Login / cadastro -->
+      <section id="tela-login" class="card hidden">
+        <div class="tabs">
+          <button data-aba="entrar" class="ativo">Entrar</button>
+          <button data-aba="cadastrar">Criar conta</button>
+        </div>
+        <form id="form-auth">
+          <div class="field hidden" id="campo-nome">
+            <label>Seu nome</label>
+            <input id="nome" autocomplete="name">
+          </div>
+          <div class="field">
+            <label>E-mail</label>
+            <input id="email" type="email" required autocomplete="email">
+          </div>
+          <div class="field">
+            <label>Senha</label>
+            <input id="senha" type="password" required minlength="6" autocomplete="current-password">
+          </div>
+          <button class="primary" style="width:100%" id="btn-auth">Entrar</button>
+        </form>
+      </section>
+
+      <!-- Sem bar ainda -->
+      <section id="tela-onboarding" class="card hidden stack">
+        <h2>Bem-vindo! E agora?</h2>
+        <div>
+          <h3>Sou o dono</h3>
+          <div class="field"><label>Nome do bar</label><input id="nome-bar" placeholder="Ex: Bar do Zé"></div>
+          <button class="primary" id="btn-criar-bar" style="width:100%">Criar meu bar</button>
+        </div>
+        <hr style="border-color:var(--border)">
+        <div>
+          <h3>Sou funcionário</h3>
+          <div class="field"><label>Código do bar (peça ao dono)</label><input id="codigo" placeholder="Ex: A1B2C3" style="text-transform:uppercase"></div>
+          <button id="btn-entrar-bar" style="width:100%">Entrar no bar</button>
+        </div>
+        <button class="small" data-sair>Sair</button>
+      </section>
+
+      <!-- Esperando liberação -->
+      <section id="tela-pendente" class="card hidden stack" style="text-align:center">
+        <h2>Aguardando liberação</h2>
+        <p class="muted">Peça ao dono do bar para liberar seu acesso em Gestão → Equipe.</p>
+        <button class="primary" onclick="location.reload()">Já liberou, atualizar</button>
+        <button class="small" data-sair>Sair</button>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>

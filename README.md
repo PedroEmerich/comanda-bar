@@ -1,0 +1,87 @@
+# Comanda Digital para Bar
+
+Garçom anota no celular → pedido aparece na hora na tela do bar → estoque baixa sozinho → dono vê o faturamento.
+
+**Stack:** HTML/CSS/JS puro (sem build) na **Vercel** + **Supabase** (Postgres, Auth, Realtime).
+
+```
+comanda-bar/
+├── supabase/schema.sql     ← banco inteiro (tabelas, segurança, regras, relatórios)
+└── web/                    ← site (sobe na Vercel)
+    ├── index.html          login / criar bar / entrar com código
+    ├── garcom.html         mesas, comandas, cardápio, fechar conta
+    ├── bar.html            tela do bar (pedidos ao vivo, com som)
+    ├── admin.html          cardápio, ficha técnica, estoque, mesas, equipe
+    ├── relatorios.html     faturamento, CMV, lucro, top produtos, pagamentos, garçons
+    └── js/config.js        ← COLOCAR URL E CHAVE DO SUPABASE AQUI
+```
+
+## 1. Supabase (5 min)
+
+1. Crie um projeto em supabase.com (região São Paulo).
+2. **SQL Editor → New query** → cole todo o `supabase/schema.sql` → **Run**.
+3. **Authentication → Sign In / Providers → Email**: para testar rápido, desligue *Confirm email*.
+   (Em produção pode deixar ligado; o usuário confirma pelo e-mail.)
+4. **Authentication → URL Configuration → Site URL**: coloque a URL da Vercel depois do deploy.
+5. **Project Settings → API**: copie a *Project URL* e a chave *anon public*.
+
+## 2. Configurar o site
+
+Edite `web/js/config.js`:
+
+```js
+export const SUPABASE_URL = 'https://xxxx.supabase.co';
+export const SUPABASE_ANON_KEY = 'eyJ...';
+```
+
+A chave anon é pública por natureza. Quem protege os dados é o RLS do banco (cada bar só vê o que é dele).
+
+Testar local: `cd web && python -m http.server 8080` → abra http://localhost:8080
+
+## 3. Vercel
+
+1. Suba a pasta no GitHub.
+2. Vercel → **Add New → Project** → importe o repositório.
+3. **Root Directory: `web`** · Framework Preset: **Other** · sem build command.
+4. Deploy.
+
+## 4. Primeiro uso
+
+1. Dono abre o site → **Criar conta** → **Criar meu bar** (já vem com 10 mesas).
+2. **Gestão → Estoque**: cadastre insumos (Cachaça em ml, Limão em un...) e lance a **Entrada** com quantidade e valor pago.
+3. **Gestão → Cardápio**: crie categorias e produtos.
+   - Revenda (cerveja, refri): marque *"É revenda"* → cria insumo e ficha sozinho.
+   - Drinks: clique em **Ficha** e diga quanto de cada insumo sai por dose.
+4. **Gestão → Equipe**: passe o código (ex: `A1B2C3`) aos funcionários. Eles criam conta, digitam o código, e você escolhe a função:
+   - **Garçom** → abre comanda, lança pedido, fecha conta
+   - **Bartender** → só a tela do bar
+   - **Caixa** → igual garçom, mas pode cancelar item já em preparo
+   - **Admin** → tudo
+5. No tablet do balcão: login com usuário *Bartender* → **Ativar som** → adicione à tela inicial.
+
+## Regras de negócio (no banco, não dá pra burlar pelo navegador)
+
+| Regra | Onde |
+|---|---|
+| Preço e custo copiados na hora do pedido (mudar preço não altera venda antiga) | `criar_pedido` |
+| Estoque baixa pela ficha técnica ao enviar pedido | `criar_pedido` |
+| Cancelou item → estoque volta exatamente o que saiu | `_estornar_item` |
+| Garçom só cancela item se o pedido ainda está "novo" | `cancelar_item` |
+| Custo médio ponderado a cada compra | trigger `aplicar_movimento` |
+| Saldo de estoque só muda por movimento (entrada/perda/contagem/venda) | permissões + RPC |
+| Fechar conta só se pagamentos = total (troco sai do dinheiro, não entra no faturamento) | `fechar_comanda` |
+| Nº do pedido reinicia todo dia (#1, #2...) | `criar_pedido` |
+| Relatórios por dia no fuso de São Paulo | `data_br()` |
+
+## Relatórios
+
+Faturamento, comandas, ticket médio, CMV, lucro bruto e margem, faturamento por dia,
+movimento por hora (picos), produtos mais vendidos (com lucro), formas de pagamento,
+vendas por garçom, consumo de estoque. Toda tabela exporta CSV (abre no Excel).
+
+## Próximos passos sugeridos
+
+- Fila offline no garçom (Wi-Fi ruim): guardar pedido no `localStorage` e reenviar.
+- QR Code na mesa para o cliente pedir sozinho.
+- Impressora térmica no bar como reserva (via app ponte ou impressora de rede).
+- Cobrança: um projeto Supabase serve todos os bares (multi-cliente por `bar_id`).

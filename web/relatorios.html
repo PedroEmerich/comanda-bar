@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relatórios</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#191919">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="card" style="margin-bottom:12px">
+      <div class="row">
+        <div class="tabs" id="presets" style="margin:0">
+          <button data-p="hoje" class="ativo">Hoje</button>
+          <button data-p="ontem">Ontem</button>
+          <button data-p="7">7 dias</button>
+          <button data-p="30">30 dias</button>
+          <button data-p="mes">Este mês</button>
+        </div>
+        <div class="row" style="margin-left:auto">
+          <input type="date" id="ini" style="width:auto">
+          <span class="muted">até</span>
+          <input type="date" id="fim" style="width:auto">
+          <button class="primary" id="filtrar">Ver</button>
+        </div>
+      </div>
+    </div>
+    <div id="rel"><p class="muted">Carregando...</p></div>
+  </main>
+  <div class="tooltip hidden" id="tip"></div>
+  <script type="module" src="js/relatorios.js"></script>
+</body>
+</html>

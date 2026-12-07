@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestão</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#191919">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <div class="tabs" id="abas">
+      <button data-aba="cardapio" class="ativo">Cardápio</button>
+      <button data-aba="estoque">Estoque</button>
+      <button data-aba="mesas">Mesas</button>
+      <button data-aba="equipe">Equipe</button>
+      <button data-aba="config">Bar</button>
+    </div>
+    <div id="conteudo"><p class="muted">Carregando...</p></div>
+  </main>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
