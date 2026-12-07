@@ -20,3 +20,8 @@ Todas vindas do Wikimedia Commons; autor e licença exatos (CC BY / CC BY-SA / d
 - refri-lata.jpg — https://commons.wikimedia.org/wiki/File:Lata_de_Guaraná_Antarctica.jpg — Wikimedia Commons (autor/licença na página do arquivo)
 - stella.jpg — https://commons.wikimedia.org/wiki/File:Stella_Artois_bottle.jpg — Wikimedia Commons (autor/licença na página do arquivo)
 - tequila.jpg — https://commons.wikimedia.org/wiki/File:Tequila_shots.jpg — Wikimedia Commons (autor/licença na página do arquivo)
+- caipiroska-morango.jpg — https://commons.wikimedia.org/wiki/File:Caipiroska_Morango_e_Maracujá.jpg — Wikimedia Commons (autor/licença na página do arquivo)
+- cachaca.jpg — https://commons.wikimedia.org/wiki/File:Cachaca.JPG — Wikimedia Commons (autor/licença na página do arquivo)
+- agua.jpg — https://commons.wikimedia.org/wiki/File:Stilles_Mineralwasser.jpg — Wikimedia Commons (autor/licença na página do arquivo)
+- calabresa.jpg — https://commons.wikimedia.org/wiki/File:Linguiça_calabresa,_São_Paulo_(3243_12).jpg — Wikimedia Commons (autor/licença na página do arquivo)
+- queijo-coalho.jpg — https://commons.wikimedia.org/wiki/File:Queijo_coalho.jpg — Wikimedia Commons (autor/licença na página do arquivo)
