@@ -2,33 +2,35 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Relatórios</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Relatórios · Comanda Digital</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#191919">
+  <meta name="theme-color" content="#0a0c10">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
-    <div class="card" style="margin-bottom:12px">
-      <div class="row">
-        <div class="tabs" id="presets" style="margin:0">
-          <button data-p="hoje" class="ativo">Hoje</button>
-          <button data-p="ontem">Ontem</button>
-          <button data-p="7">7 dias</button>
-          <button data-p="30">30 dias</button>
-          <button data-p="mes">Este mês</button>
-        </div>
-        <div class="row" style="margin-left:auto">
-          <input type="date" id="ini" style="width:auto">
-          <span class="muted">até</span>
-          <input type="date" id="fim" style="width:auto">
-          <button class="primary" id="filtrar">Ver</button>
-        </div>
+    <div class="page-head">
+      <div class="titles"><div class="eyebrow">Financeiro</div><h1>Relatórios</h1>
+        <p id="periodo-txt">Faturamento, custo, lucro e movimento do bar.</p></div>
+    </div>
+    <div class="filter-bar">
+      <div class="tabs" id="presets">
+        <button data-p="hoje" class="ativo">Hoje</button>
+        <button data-p="ontem">Ontem</button>
+        <button data-p="7">7 dias</button>
+        <button data-p="30">30 dias</button>
+        <button data-p="mes">Este mês</button>
+      </div>
+      <div class="datas">
+        <input type="date" id="ini" aria-label="Data inicial">
+        <span class="subtle">até</span>
+        <input type="date" id="fim" aria-label="Data final">
+        <button class="primary small" id="filtrar">Aplicar</button>
       </div>
     </div>
-    <div id="rel"><p class="muted">Carregando...</p></div>
+    <div id="rel"><div class="loading"><span class="spinner"></span>Carregando...</div></div>
   </main>
   <div class="tooltip hidden" id="tip"></div>
   <script type="module" src="js/relatorios.js"></script>

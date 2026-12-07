@@ -7,6 +7,7 @@ Garçom anota no celular → pedido aparece na hora na tela do bar → estoque b
 ```
 comanda-bar/
 ├── supabase/schema.sql     ← banco inteiro (tabelas, segurança, regras, relatórios)
+├── supabase/seed_demo.sql  ← dados de demonstração (opcional)
 └── web/                    ← site (sobe na Vercel)
     ├── index.html          login / criar bar / entrar com código
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
@@ -44,6 +45,23 @@ Testar local: `cd web && python -m http.server 8080` → abra http://localhost:8
 2. Vercel → **Add New → Project** → importe o repositório.
 3. **Root Directory: `web`** · Framework Preset: **Other** · sem build command.
 4. Deploy.
+
+## Dados de demonstração (opcional)
+
+Para ver o app cheio de dados (30 dias de vendas, estoque, equipe, pedidos na tela do bar):
+
+1. Supabase → **SQL Editor → New query** → cole `supabase/seed_demo.sql` → **Run**.
+2. Entre no site com um destes logins (senha `demo1234`):
+
+| E-mail | Função |
+|---|---|
+| `dono@demo.comanda` | Administrador (vê tudo) |
+| `ana@demo.comanda` | Garçom |
+| `diego@demo.comanda` | Bartender (tela do bar) |
+| `elisa@demo.comanda` | Caixa |
+
+O demo cria um bar **separado** ("Boteco da Esquina"). Seu bar real não é alterado.
+Rodar de novo apaga o demo e recria com datas atualizadas.
 
 ## 4. Primeiro uso
 

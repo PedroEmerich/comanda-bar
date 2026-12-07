@@ -3,7 +3,7 @@ import { sb, $, $$, toast, msgErro, rpc, carregarPerfil, PAGINA_DO_PAPEL } from 
 let aba = 'entrar';
 
 function mostrar(id) {
-  $$('section').forEach((s) => s.classList.add('hidden'));
+  $$('.auth-box section').forEach((s) => s.classList.add('hidden'));
   $(id).classList.remove('hidden');
 }
 
@@ -20,7 +20,11 @@ $$('[data-aba]').forEach((b) => b.addEventListener('click', () => {
   aba = b.dataset.aba;
   $$('[data-aba]').forEach((x) => x.classList.toggle('ativo', x === b));
   $('#campo-nome').classList.toggle('hidden', aba !== 'cadastrar');
-  $('#btn-auth').textContent = aba === 'cadastrar' ? 'Criar conta' : 'Entrar';
+  const cad = aba === 'cadastrar';
+  $('#btn-auth').textContent = cad ? 'Criar conta' : 'Entrar';
+  $('#auth-titulo').textContent = cad ? 'Crie sua conta' : 'Bem-vindo de volta';
+  $('#auth-sub').textContent = cad ? 'Leva menos de um minuto. Depois você cria ou entra em um bar.' : 'Entre com seu e-mail para acessar o bar.';
+  $('#senha').autocomplete = cad ? 'new-password' : 'current-password';
 }));
 
 $('#form-auth').addEventListener('submit', async (e) => {

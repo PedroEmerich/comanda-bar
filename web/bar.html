@@ -2,26 +2,27 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tela do Bar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tela do bar · Comanda Digital</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#191919">
+  <meta name="theme-color" content="#0a0c10">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main style="max-width:none">
-    <div class="row between" style="margin-bottom:12px">
-      <div class="row">
-        <h1 style="margin:0">Pedidos</h1>
-        <span id="status-conexao" class="badge">conectando...</span>
+  <main class="full">
+    <div class="page-head">
+      <div class="titles"><div class="eyebrow">Produção</div><h1>Pedidos do bar</h1>
+        <p>Toque no botão para avançar o pedido. Cartões em vermelho estão atrasados.</p></div>
+      <div class="actions">
+        <span id="status-conexao" class="live"><span class="pulse"></span>Conectando...</span>
+        <button id="btn-som" class="primary"></button>
       </div>
-      <button id="btn-som" class="primary">🔔 Ativar som</button>
     </div>
     <div class="kds">
-      <section class="kds-col"><h2>Novos <span class="badge novo" id="c-novo">0</span></h2><div id="col-novo"></div></section>
-      <section class="kds-col"><h2>Preparando <span class="badge preparando" id="c-preparando">0</span></h2><div id="col-preparando"></div></section>
-      <section class="kds-col"><h2>Prontos <span class="badge pronto" id="c-pronto">0</span></h2><div id="col-pronto"></div></section>
+      <section class="kds-col"><header><h2><span class="sw" style="background:var(--info)"></span>Novos</h2><span class="count" id="c-novo">0</span></header><div id="col-novo"></div></section>
+      <section class="kds-col"><header><h2><span class="sw" style="background:var(--warning)"></span>Preparando</h2><span class="count" id="c-preparando">0</span></header><div id="col-preparando"></div></section>
+      <section class="kds-col"><header><h2><span class="sw" style="background:var(--good)"></span>Prontos</h2><span class="count" id="c-pronto">0</span></header><div id="col-pronto"></div></section>
     </div>
   </main>
   <script type="module" src="js/bar.js"></script>

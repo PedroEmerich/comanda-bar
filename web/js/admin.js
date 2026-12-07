@@ -1,20 +1,33 @@
-import { sb, $, $$, esc, brl, num, toast, rpc, q, modal, confirmar, exigirLogin } from './core.js';
+import {
+  sb, $, $$, esc, brl, num, toast, rpc, q, modal, dlg, confirmar, exigirLogin, ico, vazio, carregando, iniciais, NOMES_PAPEL,
+} from './core.js';
 
 const ctx = await exigirLogin(['admin']);
 const BAR = ctx.perfil.bar_id;
 const box = $('#conteudo');
 const UNIDADES = ['un', 'ml', 'l', 'g', 'kg'];
 
-let aba = 'cardapio';
-$$('[data-aba]').forEach((b) => b.addEventListener('click', () => {
-  aba = b.dataset.aba;
-  $$('[data-aba]').forEach((x) => x.classList.toggle('ativo', x === b));
-  abrir();
-}));
+let aba = new URLSearchParams(location.hash.slice(1)).get('aba') || 'cardapio';
+$$('[data-aba]').forEach((b) => {
+  b.classList.toggle('ativo', b.dataset.aba === aba);
+  b.addEventListener('click', () => {
+    aba = b.dataset.aba;
+    history.replaceState(null, '', '#aba=' + aba);
+    $$('[data-aba]').forEach((x) => x.classList.toggle('ativo', x === b));
+    abrir();
+  });
+});
 
 function abrir() {
+  box.innerHTML = carregando();
   ({ cardapio: abaCardapio, estoque: abaEstoque, mesas: abaMesas, equipe: abaEquipe, config: abaConfig })[aba]();
 }
+
+const kpi = (rotulo, valor, icone, extra = '', cls = '') => `<div class="card kpi ${cls}">
+  <div class="rotulo"><span class="ico">${ico(icone)}</span>${rotulo}</div>
+  <div class="valor">${valor}</div>${extra ? `<div class="extra">${extra}</div>` : ''}</div>`;
+
+const rodapeSalvar = (txt = 'Salvar') => `<button data-fechar>Cancelar</button><button class="primary" id="ok">${txt}</button>`;
 
 // =====================================================================
 // CARDÁPIO
@@ -31,48 +44,76 @@ async function abaCardapio() {
     return s + Number(f.quantidade) * Number(ins?.custo_unitario || 0);
   }, 0);
   const nomeCat = (id) => cats.find((c) => c.id === id)?.nome || '—';
+  const ativos = prods.filter((p) => p.ativo);
+  const semFicha = ativos.filter((p) => !fichas.some((f) => f.produto_id === p.id));
+  const margens = ativos.filter((p) => p.preco > 0 && fichas.some((f) => f.produto_id === p.id))
+    .map((p) => ((p.preco - custoProd(p.id)) / p.preco) * 100);
+  const margemMedia = margens.length ? margens.reduce((a, b) => a + b, 0) / margens.length : 0;
+
+  // agrupa produtos por categoria
+  const ordemCat = [...cats.map((c) => c.id), null];
+  const porCat = ordemCat.map((cid) => [cid, prods.filter((p) => (p.categoria_id || null) === cid)]).filter(([, l]) => l.length);
 
   box.innerHTML = `
-    <div class="grid grid-2" style="align-items:start">
-      <div class="card">
-        <div class="row between"><h2>Categorias</h2><button class="small primary" id="nova-cat">+ Nova</button></div>
-        <table>${cats.map((c) => `<tr><td>${esc(c.nome)}</td><td class="muted">ordem ${c.ordem}</td>
-          <td style="text-align:right"><button class="small" data-ecat="${c.id}">Editar</button>
-          <button class="small danger" data-dcat="${c.id}">✕</button></td></tr>`).join('') || '<tr><td class="muted">Nenhuma</td></tr>'}</table>
-      </div>
-      <div class="card muted">
-        <b style="color:var(--text)">Como funciona o estoque?</b><br>
-        Cada produto tem uma <b>ficha técnica</b>: os insumos que ele gasta.
-        Ex: Caipirinha = 50 ml de cachaça + 1 limão. Long neck = 1 un de long neck.
-        Ao enviar o pedido, o estoque baixa sozinho. Se cancelar, volta.
-      </div>
+    <div class="grid grid-kpi">
+      ${kpi('Produtos ativos', ativos.length, 'list', `${prods.length - ativos.length} inativos`)}
+      ${kpi('Categorias', cats.length, 'comandas')}
+      ${kpi('Margem média', num(margemMedia, 0) + '%', 'percent', 'sobre preço de venda')}
+      ${kpi('Sem ficha técnica', semFicha.length, 'alert', semFicha.length ? 'não baixam estoque' : 'tudo certo')}
     </div>
-    <div class="card" style="margin-top:12px">
-      <div class="row between"><h2>Produtos</h2><button class="primary" id="novo-prod">+ Novo produto</button></div>
-      <div class="table-wrap"><table>
-        <tr><th>Produto</th><th>Categoria</th><th class="num">Preço</th><th class="num">Custo</th><th class="num">Margem</th><th>Ficha</th><th></th></tr>
-        ${prods.map((p) => {
-          const custo = custoProd(p.id);
-          const temFicha = fichas.some((f) => f.produto_id === p.id);
-          const margem = p.preco > 0 ? ((p.preco - custo) / p.preco) * 100 : 0;
-          return `<tr style="${p.ativo ? '' : 'opacity:.45'}">
-            <td>${esc(p.nome)}${p.ativo ? '' : ' <span class="badge">inativo</span>'}</td>
-            <td>${esc(nomeCat(p.categoria_id))}</td>
-            <td class="num">${brl(p.preco)}</td>
-            <td class="num">${temFicha ? brl(custo) : '—'}</td>
-            <td class="num">${temFicha ? num(margem, 0) + '%' : '—'}</td>
-            <td>${temFicha ? '✔' : '<span class="badge baixo">sem ficha</span>'}</td>
-            <td style="white-space:nowrap;text-align:right">
-              <button class="small" data-ficha="${p.id}">Ficha</button>
-              <button class="small" data-eprod="${p.id}">Editar</button></td></tr>`;
-        }).join('') || '<tr><td colspan="7" class="muted">Nenhum produto ainda.</td></tr>'}
-      </table></div>
+
+    <div class="grid grid-side mt">
+      <div class="card flush">
+        <div class="card-head"><div><h2>Produtos</h2><p>Preço, custo pela ficha técnica e margem.</p></div>
+          <button class="primary" id="novo-prod">${ico('plus')} Novo produto</button></div>
+        ${prods.length ? `<div class="table-wrap"><table>
+          <thead><tr><th>Produto</th><th class="num">Preço</th><th class="num">Custo</th><th class="num">Margem</th><th>Ficha</th><th></th></tr></thead>
+          <tbody>
+          ${porCat.map(([cid, lista]) => `
+            <tr><td colspan="6" style="background:var(--surface-2);padding:8px 16px" class="subtle"><b>${esc(cid ? nomeCat(cid) : 'Sem categoria')}</b> · ${lista.length}</td></tr>
+            ${lista.map((p) => {
+              const custo = custoProd(p.id);
+              const temFicha = fichas.some((f) => f.produto_id === p.id);
+              const margem = p.preco > 0 ? ((p.preco - custo) / p.preco) * 100 : 0;
+              const corM = margem >= 65 ? 'ok' : margem >= 45 ? 'warn' : 'crit';
+              return `<tr class="${p.ativo ? '' : 'off'}">
+                <td><div class="cell-main">${esc(p.nome)} ${p.ativo ? '' : '<span class="badge">inativo</span>'}</div>
+                  ${p.descricao ? `<div class="cell-sub">${esc(p.descricao)}</div>` : ''}</td>
+                <td class="num"><b>${brl(p.preco)}</b></td>
+                <td class="num">${temFicha ? brl(custo) : '<span class="subtle">—</span>'}</td>
+                <td class="num">${temFicha ? `<span class="badge ${corM}">${num(margem, 0)}%</span>` : '<span class="subtle">—</span>'}</td>
+                <td>${temFicha ? `<span class="badge ok">${ico('check', 'sm')} ok</span>` : '<span class="badge warn">sem ficha</span>'}</td>
+                <td class="acoes">
+                  <button class="small" data-ficha="${p.id}">${ico('box', 'sm')} Ficha</button>
+                  <button class="small icon ghost" data-eprod="${p.id}" title="Editar">${ico('edit', 'sm')}</button></td></tr>`;
+            }).join('')}`).join('')}
+          </tbody></table></div>`
+        : vazio('Nenhum produto ainda', 'Crie categorias e depois os produtos do cardápio.', 'list')}
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head" style="margin-bottom:8px"><h2>Categorias</h2>
+            <button class="small" id="nova-cat">${ico('plus', 'sm')} Nova</button></div>
+          ${cats.length ? cats.map((c) => `<div class="row" style="padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:nowrap">
+              <span class="badge" title="Ordem">${c.ordem}</span>
+              <span class="grow">${esc(c.nome)}</span>
+              <span class="subtle">${prods.filter((p) => p.categoria_id === c.id).length}</span>
+              <button class="small icon ghost" data-ecat="${c.id}" title="Editar">${ico('edit', 'sm')}</button>
+              <button class="small icon ghost" data-dcat="${c.id}" title="Apagar">${ico('trash', 'sm')}</button></div>`).join('')
+            : '<p class="muted">Nenhuma categoria.</p>'}
+        </div>
+        <div class="alert info">${ico('info')}<div>
+          <b>Como o estoque baixa?</b>
+          <p class="muted" style="margin-top:4px">Cada produto tem uma <b>ficha técnica</b> com os insumos que gasta.
+          Ex: Caipirinha = 50 ml de cachaça + 1 limão. Ao enviar o pedido, o estoque baixa sozinho. Se cancelar, volta.</p></div></div>
+      </div>
     </div>`;
 
   $('#nova-cat').addEventListener('click', () => formCategoria());
   $$('[data-ecat]').forEach((b) => b.addEventListener('click', () => formCategoria(cats.find((c) => c.id === b.dataset.ecat))));
   $$('[data-dcat]').forEach((b) => b.addEventListener('click', async () => {
-    if (!(await confirmar('Apagar categoria? Os produtos ficam sem categoria.'))) return;
+    if (!(await confirmar('Apagar categoria? Os produtos ficam sem categoria.', { sim: 'Apagar', perigo: true }))) return;
     await q(sb.from('categorias').delete().eq('id', b.dataset.dcat));
     abaCardapio();
   }));
@@ -83,10 +124,13 @@ async function abaCardapio() {
 }
 
 function formCategoria(c = null) {
-  modal(`<h2>${c ? 'Editar' : 'Nova'} categoria</h2>
-    <div class="field"><label>Nome</label><input id="c-nome" value="${esc(c?.nome || '')}"></div>
-    <div class="field"><label>Ordem no cardápio (menor aparece primeiro)</label><input id="c-ordem" type="number" value="${c?.ordem ?? 0}"></div>
-    <div class="row" style="justify-content:flex-end"><button data-fechar>Voltar</button><button class="primary" id="ok">Salvar</button></div>`, {
+  modal(dlg({
+    titulo: `${c ? 'Editar' : 'Nova'} categoria`,
+    corpo: `<div class="field"><label>Nome</label><input id="c-nome" value="${esc(c?.nome || '')}" placeholder="Ex: Drinks"></div>
+      <div class="field" style="margin:0"><label>Ordem no cardápio</label><input id="c-ordem" type="number" value="${c?.ordem ?? 0}">
+      <div class="hint">Menor número aparece primeiro.</div></div>`,
+    rodape: rodapeSalvar(),
+  }), {
     onOpen: (el, fechar) => $('#ok', el).addEventListener('click', async () => {
       const dados = { nome: $('#c-nome', el).value.trim(), ordem: Number($('#c-ordem', el).value || 0) };
       if (!dados.nome) return toast('Informe o nome', 'erro');
@@ -98,18 +142,20 @@ function formCategoria(c = null) {
 }
 
 function formProduto(p, cats) {
-  modal(`<h2>${p ? 'Editar' : 'Novo'} produto</h2>
-    <div class="field"><label>Nome</label><input id="p-nome" value="${esc(p?.nome || '')}"></div>
-    <div class="field"><label>Categoria</label><select id="p-cat"><option value="">— sem categoria —</option>
-      ${cats.map((c) => `<option value="${c.id}" ${p?.categoria_id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div>
-    <div class="field"><label>Preço de venda (R$)</label><input id="p-preco" type="number" step="0.01" min="0" value="${p?.preco ?? ''}"></div>
-    <div class="field"><label>Descrição (opcional)</label><input id="p-desc" value="${esc(p?.descricao || '')}"></div>
-    ${p ? '' : `<label style="display:flex;gap:8px;align-items:center;color:var(--text)">
-      <input type="checkbox" id="p-revenda" style="width:auto;min-height:auto">
-      É revenda (cerveja, refri, água): criar insumo igual e baixar 1 un por venda</label>`}
-    ${p ? `<label style="display:flex;gap:8px;align-items:center;color:var(--text)">
-      <input type="checkbox" id="p-ativo" ${p.ativo ? 'checked' : ''} style="width:auto;min-height:auto"> Ativo no cardápio</label>` : ''}
-    <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-fechar>Voltar</button><button class="primary" id="ok">Salvar</button></div>`, {
+  modal(dlg({
+    titulo: `${p ? 'Editar' : 'Novo'} produto`,
+    corpo: `<div class="field"><label>Nome</label><input id="p-nome" value="${esc(p?.nome || '')}" placeholder="Ex: Caipirinha de limão"></div>
+      <div class="row" style="gap:12px;align-items:flex-start">
+        <div class="field grow"><label>Categoria</label><select id="p-cat"><option value="">— sem categoria —</option>
+          ${cats.map((c) => `<option value="${c.id}" ${p?.categoria_id === c.id ? 'selected' : ''}>${esc(c.nome)}</option>`).join('')}</select></div>
+        <div class="field grow"><label>Preço de venda (R$)</label><input id="p-preco" type="number" step="0.01" min="0" value="${p?.preco ?? ''}" placeholder="0,00"></div>
+      </div>
+      <div class="field"><label>Descrição (opcional)</label><input id="p-desc" value="${esc(p?.descricao || '')}" placeholder="Aparece no cardápio do garçom"></div>
+      ${p ? `<label class="check"><input type="checkbox" id="p-ativo" ${p.ativo ? 'checked' : ''}> Ativo no cardápio</label>`
+        : `<label class="check"><input type="checkbox" id="p-revenda">
+          <span>É revenda (cerveja, refri, água)<div class="hint" style="margin:0">Cria insumo igual e baixa 1 un por venda.</div></span></label>`}`,
+    rodape: rodapeSalvar(),
+  }), {
     onOpen: (el, fechar) => $('#ok', el).addEventListener('click', async () => {
       const dados = {
         nome: $('#p-nome', el).value.trim(),
@@ -138,19 +184,33 @@ function formFicha(prod, ficha, insumos) {
   if (!insumos.length) return toast('Cadastre insumos na aba Estoque primeiro.', 'erro');
   const opcoes = (sel) => insumos.map((i) =>
     `<option value="${i.id}" ${i.id === sel ? 'selected' : ''}>${esc(i.nome)} (${i.unidade})</option>`).join('');
-  const linha = (f = {}) => `<div class="row ficha-linha" style="margin-bottom:8px">
+  const linha = (f = {}) => `<div class="row ficha-linha" style="margin-bottom:8px;flex-wrap:nowrap">
     <select style="flex:2">${opcoes(f.insumo_id)}</select>
-    <input type="number" step="0.001" min="0" placeholder="Qtd" value="${f.quantidade ?? ''}" style="flex:1">
-    <button class="small danger" data-rm>✕</button></div>`;
+    <input type="number" step="0.001" min="0" placeholder="Qtd" value="${f.quantidade ?? ''}" style="flex:1;text-align:right">
+    <button class="icon ghost" data-rm title="Remover">${ico('x', 'sm')}</button></div>`;
 
-  modal(`<h2>Ficha técnica · ${esc(prod.nome)}</h2>
-    <p class="muted">Quanto de cada insumo sai em 1 unidade deste produto.</p>
-    <div id="linhas">${(ficha.length ? ficha : [{}]).map(linha).join('')}</div>
-    <button class="small" id="mais">+ Insumo</button>
-    <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-fechar>Voltar</button><button class="primary" id="ok">Salvar ficha</button></div>`, {
+  modal(dlg({
+    titulo: 'Ficha técnica',
+    sub: `${esc(prod.nome)} · quanto de cada insumo sai em 1 unidade`,
+    corpo: `<div id="linhas">${(ficha.length ? ficha : [{}]).map(linha).join('')}</div>
+      <button class="small ghost" id="mais">${ico('plus', 'sm')} Adicionar insumo</button>
+      <div class="row between" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border)">
+        <span class="muted">Custo estimado</span><b id="custo" class="tnum"></b></div>`,
+    rodape: rodapeSalvar('Salvar ficha'),
+  }), {
     onOpen: (el, fechar) => {
-      const ligar = () => $$('[data-rm]', el).forEach((b) => { b.onclick = () => b.parentElement.remove(); });
-      ligar();
+      const calc = () => {
+        const c = $$('.ficha-linha', el).reduce((s, r) => {
+          const ins = insumos.find((i) => i.id === r.querySelector('select').value);
+          return s + Number(r.querySelector('input').value || 0) * Number(ins?.custo_unitario || 0);
+        }, 0);
+        $('#custo', el).textContent = `${brl(c)} · margem ${prod.preco > 0 ? num(((prod.preco - c) / prod.preco) * 100, 0) : 0}%`;
+      };
+      const ligar = () => {
+        $$('[data-rm]', el).forEach((b) => { b.onclick = () => { b.parentElement.remove(); calc(); }; });
+        $$('.ficha-linha select, .ficha-linha input', el).forEach((x) => { x.oninput = calc; });
+      };
+      ligar(); calc();
       $('#mais', el).addEventListener('click', () => { $('#linhas', el).insertAdjacentHTML('beforeend', linha()); ligar(); });
       $('#ok', el).addEventListener('click', async () => {
         const linhas = $$('.ficha-linha', el).map((r) => ({
@@ -176,37 +236,50 @@ async function abaEstoque() {
   const insumos = await q(sb.from('insumos').select('*').order('nome'));
   const baixos = insumos.filter((i) => i.ativo && Number(i.quantidade) <= Number(i.estoque_minimo));
   const valorTotal = insumos.reduce((s, i) => s + Math.max(0, i.quantidade) * i.custo_unitario, 0);
+  const custoFmt = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 4 });
 
   box.innerHTML = `
-    <div class="grid grid-kpi" style="margin-bottom:12px">
-      <div class="card kpi"><div class="rotulo">Valor em estoque</div><div class="valor">${brl(valorTotal)}</div></div>
-      <div class="card kpi"><div class="rotulo">Insumos</div><div class="valor">${insumos.length}</div></div>
-      <div class="card kpi"><div class="rotulo">⚠ Abaixo do mínimo</div><div class="valor" style="color:${baixos.length ? 'var(--critical)' : 'inherit'}">${baixos.length}</div></div>
+    <div class="grid grid-kpi">
+      ${kpi('Valor em estoque', brl(valorTotal), 'money', 'a custo médio', 'destaque')}
+      ${kpi('Insumos cadastrados', insumos.length, 'box')}
+      ${kpi('Abaixo do mínimo', baixos.length, 'alert', baixos.length ? 'precisa comprar' : 'estoque em dia')}
     </div>
-    ${baixos.length ? `<div class="card" style="border-color:var(--critical);margin-bottom:12px">
-      <b>⚠ Comprar:</b> ${baixos.map((i) => `${esc(i.nome)} (${num(i.quantidade, 3)} ${i.unidade})`).join(' · ')}</div>` : ''}
-    <div class="card">
-      <div class="row between"><h2>Insumos</h2><button class="primary" id="novo-ins">+ Novo insumo</button></div>
-      <div class="table-wrap"><table>
-        <tr><th>Insumo</th><th class="num">Saldo</th><th class="num">Mínimo</th><th class="num">Custo médio</th><th class="num">Valor</th><th></th></tr>
+    ${baixos.length ? `<div class="alert crit mt">${ico('alert')}<div><b>Lista de compras</b>
+      <p class="muted" style="margin-top:4px">${baixos.map((i) => `${esc(i.nome)} <span class="subtle">(${num(i.quantidade, 3)} ${i.unidade})</span>`).join(' · ')}</p></div></div>` : ''}
+
+    <div class="card flush mt">
+      <div class="card-head"><div><h2>Insumos</h2><p>Saldo atual, custo médio ponderado e valor parado.</p></div>
+        <div class="row">
+          <div class="input-icon" style="width:220px">${ico('search', 'sm')}<input id="filtro" placeholder="Filtrar..." style="height:38px"></div>
+          <button class="primary" id="novo-ins">${ico('plus')} Novo insumo</button></div></div>
+      ${insumos.length ? `<div class="table-wrap"><table>
+        <thead><tr><th>Insumo</th><th class="num">Saldo</th><th>Nível</th><th class="num">Custo médio</th><th class="num">Valor</th><th></th></tr></thead>
+        <tbody>
         ${insumos.map((i) => {
           const baixo = Number(i.quantidade) <= Number(i.estoque_minimo);
-          return `<tr style="${i.ativo ? '' : 'opacity:.45'}">
-          <td>${esc(i.nome)} ${baixo && i.ativo ? '<span class="badge baixo">⚠ baixo</span>' : ''}</td>
-          <td class="num"><b>${num(i.quantidade, 3)}</b> ${i.unidade}</td>
-          <td class="num">${num(i.estoque_minimo, 3)}</td>
-          <td class="num">${Number(i.custo_unitario).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 4 })}/${i.unidade}</td>
+          const nivel = Number(i.estoque_minimo) > 0 ? Math.min(100, (Number(i.quantidade) / (Number(i.estoque_minimo) * 3)) * 100) : 100;
+          return `<tr class="${i.ativo ? '' : 'off'}" data-nome="${esc(i.nome.toLowerCase())}">
+          <td><div class="cell-main">${esc(i.nome)}</div><div class="cell-sub">mínimo ${num(i.estoque_minimo, 3)} ${i.unidade}</div></td>
+          <td class="num"><b>${num(i.quantidade, 3)}</b> <span class="subtle">${i.unidade}</span></td>
+          <td style="min-width:120px">${baixo && i.ativo ? '<span class="badge crit">baixo</span>'
+            : `<div class="hbar-track"><div class="hbar" style="width:${Math.max(4, nivel)}%;background:${nivel < 50 ? 'var(--warning)' : 'var(--good)'}"></div></div>`}</td>
+          <td class="num">${custoFmt(i.custo_unitario)}<span class="subtle">/${i.unidade}</span></td>
           <td class="num">${brl(Math.max(0, i.quantidade) * i.custo_unitario)}</td>
-          <td style="white-space:nowrap;text-align:right">
-            <button class="small good" data-mov="entrada" data-id="${i.id}">+ Entrada</button>
+          <td class="acoes">
+            <button class="small good" data-mov="entrada" data-id="${i.id}">${ico('plus', 'sm')} Entrada</button>
             <button class="small" data-mov="perda" data-id="${i.id}">Perda</button>
             <button class="small" data-mov="ajuste" data-id="${i.id}">Contagem</button>
-            <button class="small" data-hist="${i.id}">Histórico</button>
-            <button class="small" data-eins="${i.id}">Editar</button></td></tr>`;
-        }).join('') || '<tr><td colspan="6" class="muted">Nenhum insumo.</td></tr>'}
-      </table></div>
+            <button class="small icon ghost" data-hist="${i.id}" title="Histórico">${ico('history', 'sm')}</button>
+            <button class="small icon ghost" data-eins="${i.id}" title="Editar">${ico('edit', 'sm')}</button></td></tr>`;
+        }).join('')}
+        </tbody></table></div>`
+      : vazio('Nenhum insumo', 'Cadastre o que você compra: garrafas, latas, frutas...', 'box')}
     </div>`;
 
+  $('#filtro')?.addEventListener('input', (e) => {
+    const t = e.target.value.toLowerCase();
+    $$('tr[data-nome]').forEach((tr) => tr.classList.toggle('hidden', !tr.dataset.nome.includes(t)));
+  });
   $('#novo-ins').addEventListener('click', () => formInsumo());
   $$('[data-eins]').forEach((b) => b.addEventListener('click', () => formInsumo(insumos.find((i) => i.id === b.dataset.eins))));
   $$('[data-mov]').forEach((b) => b.addEventListener('click', () => formMovimento(insumos.find((i) => i.id === b.dataset.id), b.dataset.mov)));
@@ -214,13 +287,17 @@ async function abaEstoque() {
 }
 
 function formInsumo(i = null) {
-  modal(`<h2>${i ? 'Editar' : 'Novo'} insumo</h2>
-    <div class="field"><label>Nome</label><input id="i-nome" value="${esc(i?.nome || '')}" placeholder="Ex: Cachaça 51, Limão, Long neck Heineken"></div>
-    <div class="field"><label>Unidade</label><select id="i-un">${UNIDADES.map((u) => `<option ${i?.unidade === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
-    <div class="field"><label>Estoque mínimo (alerta)</label><input id="i-min" type="number" step="0.001" min="0" value="${i?.estoque_minimo ?? 0}"></div>
-    ${i ? `<label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" id="i-ativo" ${i.ativo ? 'checked' : ''} style="width:auto;min-height:auto"> Ativo</label>`
-      : '<p class="muted">Depois de salvar, use “+ Entrada” para lançar a quantidade e o custo.</p>'}
-    <div class="row" style="justify-content:flex-end;margin-top:12px"><button data-fechar>Voltar</button><button class="primary" id="ok">Salvar</button></div>`, {
+  modal(dlg({
+    titulo: `${i ? 'Editar' : 'Novo'} insumo`,
+    corpo: `<div class="field"><label>Nome</label><input id="i-nome" value="${esc(i?.nome || '')}" placeholder="Ex: Cachaça 51, Limão, Long neck Heineken"></div>
+      <div class="row" style="gap:12px">
+        <div class="field grow"><label>Unidade</label><select id="i-un">${UNIDADES.map((u) => `<option ${i?.unidade === u ? 'selected' : ''}>${u}</option>`).join('')}</select></div>
+        <div class="field grow"><label>Estoque mínimo (alerta)</label><input id="i-min" type="number" step="0.001" min="0" value="${i?.estoque_minimo ?? 0}"></div>
+      </div>
+      ${i ? `<label class="check"><input type="checkbox" id="i-ativo" ${i.ativo ? 'checked' : ''}> Ativo</label>`
+        : '<div class="alert info">' + ico('info') + '<span>Depois de salvar, use <b>Entrada</b> para lançar quantidade e custo.</span></div>'}`,
+    rodape: rodapeSalvar(),
+  }), {
     onOpen: (el, fechar) => $('#ok', el).addEventListener('click', async () => {
       const dados = { nome: $('#i-nome', el).value.trim(), unidade: $('#i-un', el).value, estoque_minimo: Number($('#i-min', el).value || 0) };
       if (!dados.nome) return toast('Informe o nome', 'erro');
@@ -232,15 +309,20 @@ function formInsumo(i = null) {
 }
 
 function formMovimento(ins, tipo) {
-  const titulos = { entrada: 'Entrada (compra)', perda: 'Perda (quebrou, venceu)', ajuste: 'Contagem (ajustar saldo)' };
-  modal(`<h2>${titulos[tipo]} · ${esc(ins.nome)}</h2>
-    <p class="muted">Saldo atual: ${num(ins.quantidade, 3)} ${ins.unidade}</p>
-    <div class="field"><label>${tipo === 'ajuste' ? 'Quantidade contada agora' : 'Quantidade'} (${ins.unidade})</label>
-      <input id="m-qtd" type="number" step="0.001" min="0"></div>
-    ${tipo === 'entrada' ? `<div class="field"><label>Valor total pago (R$)</label><input id="m-total" type="number" step="0.01" min="0"></div>
-      <p class="muted" id="m-unit"></p>` : ''}
-    <div class="field"><label>Observação</label><input id="m-obs" placeholder="${tipo === 'entrada' ? 'Ex: NF 123, Atacadão' : ''}"></div>
-    <div class="row" style="justify-content:flex-end"><button data-fechar>Voltar</button><button class="primary" id="ok">Lançar</button></div>`, {
+  const titulos = { entrada: 'Entrada de estoque', perda: 'Registrar perda', ajuste: 'Contagem de estoque' };
+  const subs = { entrada: 'Compra de mercadoria', perda: 'Quebrou, venceu, derramou', ajuste: 'Ajusta o saldo para o valor contado' };
+  modal(dlg({
+    titulo: titulos[tipo],
+    sub: `${esc(ins.nome)} · ${subs[tipo]}`,
+    corpo: `<div class="alert info" style="margin-bottom:16px">${ico('box')}<span>Saldo atual: <b>${num(ins.quantidade, 3)} ${ins.unidade}</b></span></div>
+      <div class="row" style="gap:12px;align-items:flex-start">
+        <div class="field grow"><label>${tipo === 'ajuste' ? 'Quantidade contada' : 'Quantidade'} (${ins.unidade})</label>
+          <input id="m-qtd" type="number" step="0.001" min="0"></div>
+        ${tipo === 'entrada' ? '<div class="field grow"><label>Valor total pago (R$)</label><input id="m-total" type="number" step="0.01" min="0"><div class="hint" id="m-unit"></div></div>' : ''}
+      </div>
+      <div class="field" style="margin:0"><label>Observação</label><input id="m-obs" placeholder="${tipo === 'entrada' ? 'Ex: NF 123, Atacadão' : 'Opcional'}"></div>`,
+    rodape: rodapeSalvar('Lançar'),
+  }), {
     onOpen: (el, fechar) => {
       const unit = () => {
         const qd = Number($('#m-qtd', el).value), tot = Number($('#m-total', el)?.value);
@@ -269,18 +351,18 @@ function formMovimento(ins, tipo) {
 async function historico(ins) {
   const movs = await q(sb.from('movimentos_estoque').select('*, perfis:usuario_id(nome)')
     .eq('insumo_id', ins.id).order('criado_em', { ascending: false }).limit(100));
-  const nomes = { entrada: 'Entrada', saida_venda: 'Venda', estorno: 'Estorno', ajuste: 'Contagem', perda: 'Perda' };
-  modal(`<h2>Histórico · ${esc(ins.nome)}</h2>
-    <div class="table-wrap"><table>
-      <tr><th>Quando</th><th>Tipo</th><th class="num">Qtd</th><th>Obs</th></tr>
-      ${movs.map((m) => `<tr><td>${new Date(m.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</td>
-        <td>${nomes[m.tipo]}</td>
-        <td class="num" style="color:${m.quantidade < 0 ? 'var(--critical)' : 'var(--good)'}">${m.quantidade > 0 ? '+' : ''}${num(m.quantidade, 3)}</td>
-        <td class="muted">${esc(m.observacao || '')} ${m.perfis?.nome ? '· ' + esc(m.perfis.nome) : ''}</td></tr>`).join('')
-        || '<tr><td colspan="4" class="muted">Sem movimentos.</td></tr>'}
-    </table></div>
-    <p class="muted">Mostrando os últimos 100.</p>
-    <div class="row" style="justify-content:flex-end"><button data-fechar>Fechar</button></div>`);
+  const nomes = { entrada: ['Entrada', 'ok'], saida_venda: ['Venda', 'info'], estorno: ['Estorno', 'accent'], ajuste: ['Contagem', 'warn'], perda: ['Perda', 'crit'] };
+  modal(dlg({
+    titulo: 'Histórico de movimentos',
+    sub: `${esc(ins.nome)} · últimos 100`,
+    corpo: movs.length ? `<div class="table-wrap" style="margin:-8px -24px"><table>
+      <thead><tr><th>Quando</th><th>Tipo</th><th class="num">Qtd</th><th>Detalhe</th></tr></thead><tbody>
+      ${movs.map((m) => `<tr><td class="tnum" style="white-space:nowrap">${new Date(m.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</td>
+        <td><span class="badge ${nomes[m.tipo][1]}">${nomes[m.tipo][0]}</span></td>
+        <td class="num" style="color:${m.quantidade < 0 ? 'var(--critical)' : 'var(--good)'}"><b>${m.quantidade > 0 ? '+' : ''}${num(m.quantidade, 3)}</b></td>
+        <td class="subtle">${esc(m.observacao || '')}${m.perfis?.nome ? ' · ' + esc(m.perfis.nome) : ''}</td></tr>`).join('')}
+      </tbody></table></div>` : vazio('Sem movimentos', '', 'history'),
+  }), { wide: true });
 }
 
 // =====================================================================
@@ -288,20 +370,27 @@ async function historico(ins) {
 // =====================================================================
 async function abaMesas() {
   const mesas = await q(sb.from('mesas').select('*').order('numero'));
-  box.innerHTML = `<div class="card">
-    <div class="row between"><h2>Mesas</h2>
-      <div class="row"><button id="lote">+ Várias de uma vez</button><button class="primary" id="nova">+ Mesa</button></div></div>
-    <table><tr><th>Nº</th><th>Nome / local</th><th>Ativa</th><th></th></tr>
-      ${mesas.map((m) => `<tr style="${m.ativa ? '' : 'opacity:.45'}"><td><b>${m.numero}</b></td><td>${esc(m.nome || '')}</td>
-        <td>${m.ativa ? 'sim' : 'não'}</td>
-        <td style="text-align:right"><button class="small" data-em="${m.id}">Editar</button>
-        <button class="small" data-tm="${m.id}">${m.ativa ? 'Desativar' : 'Ativar'}</button></td></tr>`).join('')}
-    </table></div>`;
+  const ativas = mesas.filter((m) => m.ativa).length;
+  box.innerHTML = `
+    <div class="card flush">
+      <div class="card-head"><div><h2>Mesas</h2><p>${ativas} ativas · ${mesas.length - ativas} desativadas</p></div>
+        <div class="row"><button id="lote">${ico('comandas', 'sm')} Criar várias</button><button class="primary" id="nova">${ico('plus')} Nova mesa</button></div></div>
+      ${mesas.length ? `<div class="table-wrap"><table>
+        <thead><tr><th style="width:80px">Nº</th><th>Nome / local</th><th>Status</th><th></th></tr></thead><tbody>
+        ${mesas.map((m) => `<tr class="${m.ativa ? '' : 'off'}"><td><b style="font-size:16px">${m.numero}</b></td>
+          <td>${esc(m.nome || '') || '<span class="subtle">—</span>'}</td>
+          <td>${m.ativa ? '<span class="badge ok"><span class="dot"></span>Ativa</span>' : '<span class="badge">Desativada</span>'}</td>
+          <td class="acoes"><button class="small" data-tm="${m.id}">${m.ativa ? 'Desativar' : 'Ativar'}</button>
+            <button class="small icon ghost" data-em="${m.id}" title="Editar">${ico('edit', 'sm')}</button></td></tr>`).join('')}
+        </tbody></table></div>` : vazio('Nenhuma mesa', 'Crie as mesas do salão.', 'comandas')}
+    </div>`;
 
-  const form = (m = null) => modal(`<h2>${m ? 'Editar' : 'Nova'} mesa</h2>
-    <div class="field"><label>Número</label><input id="m-num" type="number" value="${m?.numero ?? (Math.max(0, ...mesas.map((x) => x.numero)) + 1)}"></div>
-    <div class="field"><label>Nome / local (opcional)</label><input id="m-nome" value="${esc(m?.nome || '')}" placeholder="Ex: Varanda"></div>
-    <div class="row" style="justify-content:flex-end"><button data-fechar>Voltar</button><button class="primary" id="ok">Salvar</button></div>`, {
+  const form = (m = null) => modal(dlg({
+    titulo: `${m ? 'Editar' : 'Nova'} mesa`,
+    corpo: `<div class="field"><label>Número</label><input id="m-num" type="number" value="${m?.numero ?? (Math.max(0, ...mesas.map((x) => x.numero)) + 1)}"></div>
+      <div class="field" style="margin:0"><label>Nome / local (opcional)</label><input id="m-nome" value="${esc(m?.nome || '')}" placeholder="Ex: Varanda"></div>`,
+    rodape: rodapeSalvar(),
+  }), {
     onOpen: (el, fechar) => $('#ok', el).addEventListener('click', async () => {
       const dados = { numero: Number($('#m-num', el).value), nome: $('#m-nome', el).value.trim() || null };
       if (m) await q(sb.from('mesas').update(dados).eq('id', m.id));
@@ -317,11 +406,13 @@ async function abaMesas() {
     await q(sb.from('mesas').update({ ativa: !m.ativa }).eq('id', m.id));
     abaMesas();
   }));
-  $('#lote').addEventListener('click', () => modal(`<h2>Criar várias mesas</h2>
-    <div class="row"><div class="field" style="flex:1"><label>Da mesa</label><input id="de" type="number" value="1"></div>
-    <div class="field" style="flex:1"><label>Até a mesa</label><input id="ate" type="number" value="20"></div></div>
-    <p class="muted">Números que já existem são pulados.</p>
-    <div class="row" style="justify-content:flex-end"><button data-fechar>Voltar</button><button class="primary" id="ok">Criar</button></div>`, {
+  $('#lote').addEventListener('click', () => modal(dlg({
+    titulo: 'Criar várias mesas',
+    sub: 'Números que já existem são pulados.',
+    corpo: `<div class="row" style="gap:12px"><div class="field grow" style="margin:0"><label>Da mesa</label><input id="de" type="number" value="1"></div>
+      <div class="field grow" style="margin:0"><label>Até a mesa</label><input id="ate" type="number" value="20"></div></div>`,
+    rodape: rodapeSalvar('Criar mesas'),
+  }), {
     onOpen: (el, fechar) => $('#ok', el).addEventListener('click', async () => {
       const de = Number($('#de', el).value), ate = Number($('#ate', el).value);
       if (!(de > 0 && ate >= de && ate - de < 200)) return toast('Faixa inválida', 'erro');
@@ -343,27 +434,49 @@ async function abaEquipe() {
     q(sb.from('bares').select('codigo_convite').eq('id', BAR).single()),
     q(sb.from('perfis').select('*').eq('bar_id', BAR).order('nome')),
   ]);
-  const papeis = { admin: 'Admin (dono)', garcom: 'Garçom', bar: 'Bartender (tela do bar)', caixa: 'Caixa', pendente: 'Pendente' };
+  const papeis = { admin: 'Administrador', garcom: 'Garçom', bar: 'Bartender (tela do bar)', caixa: 'Caixa', pendente: 'Pendente' };
+  const pendentes = equipe.filter((p) => p.papel === 'pendente');
 
   box.innerHTML = `
-    <div class="card" style="margin-bottom:12px">
-      <h2>Convidar funcionário</h2>
-      <p>1. A pessoa cria conta no app. 2. Digita o código: <b style="font-size:24px;letter-spacing:3px">${esc(codigo)}</b>
-       3. Você libera aqui embaixo.</p>
-      <button class="small" id="novo-cod">Gerar novo código</button>
-    </div>
-    <div class="card"><h2>Equipe</h2>
-      <table><tr><th>Nome</th><th>Função</th><th>Ativo</th><th></th></tr>
-      ${equipe.map((p) => `<tr data-p="${p.id}" style="${p.papel === 'pendente' ? 'background:#2a230c' : ''}">
-        <td>${esc(p.nome)}${p.id === ctx.perfil.id ? ' <span class="badge">você</span>' : ''}</td>
-        <td><select ${p.id === ctx.perfil.id ? 'disabled' : ''}>${Object.entries(papeis).map(([k, v]) =>
-          `<option value="${k}" ${p.papel === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
-        <td><input type="checkbox" ${p.ativo ? 'checked' : ''} ${p.id === ctx.perfil.id ? 'disabled' : ''} style="width:auto;min-height:auto"></td>
-        <td>${p.id === ctx.perfil.id ? '' : '<button class="small primary">Salvar</button>'}</td></tr>`).join('')}
-      </table></div>`;
+    <div class="grid grid-side">
+      <div class="card flush">
+        <div class="card-head"><div><h2>Equipe</h2><p>${equipe.length} pessoas · defina a função de cada uma</p></div>
+          ${pendentes.length ? `<span class="badge warn">${pendentes.length} aguardando liberação</span>` : ''}</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Pessoa</th><th>Função</th><th>Ativo</th><th></th></tr></thead><tbody>
+          ${equipe.map((p) => {
+            const eu = p.id === ctx.perfil.id;
+            return `<tr data-p="${p.id}" style="${p.papel === 'pendente' ? 'background:var(--warning-soft)' : ''}">
+            <td><div class="row" style="flex-wrap:nowrap"><div class="avatar">${esc(iniciais(p.nome))}</div>
+              <div><div class="cell-main">${esc(p.nome)} ${eu ? '<span class="badge accent">você</span>' : ''}</div>
+              <div class="cell-sub">${NOMES_PAPEL[p.papel]}</div></div></div></td>
+            <td style="min-width:200px"><select ${eu ? 'disabled' : ''} style="height:38px">${Object.entries(papeis).map(([k, v]) =>
+              `<option value="${k}" ${p.papel === k ? 'selected' : ''}>${v}</option>`).join('')}</select></td>
+            <td><input type="checkbox" ${p.ativo ? 'checked' : ''} ${eu ? 'disabled' : ''}></td>
+            <td class="acoes">${eu ? '' : '<button class="small primary">Salvar</button>'}</td></tr>`;
+          }).join('')}
+          </tbody></table></div>
+      </div>
 
+      <div class="card">
+        <h2>Convidar funcionário</h2>
+        <p class="muted" style="margin-top:4px">Passe este código para quem vai trabalhar no bar.</p>
+        <div style="margin:16px 0" class="row"><span class="codigo">${esc(codigo)}</span>
+          <button class="icon ghost" id="copiar" title="Copiar">${ico('note', 'sm')}</button></div>
+        <div class="stack" style="margin-bottom:16px">
+          <div class="passo"><span class="n">1</span><p>A pessoa cria uma conta no app.</p></div>
+          <div class="passo"><span class="n">2</span><p>Escolhe “Sou funcionário” e digita o código.</p></div>
+          <div class="passo"><span class="n">3</span><p>Você escolhe a função dela aqui e salva.</p></div>
+        </div>
+        <button class="small ghost" id="novo-cod">${ico('refresh', 'sm')} Gerar novo código</button>
+      </div>
+    </div>`;
+
+  $('#copiar').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(codigo); toast('Código copiado', 'ok'); } catch { /* sem permissão */ }
+  });
   $('#novo-cod').addEventListener('click', async () => {
-    if (!(await confirmar('Gerar novo código? O antigo para de funcionar.'))) return;
+    if (!(await confirmar('Gerar novo código? O antigo para de funcionar.', { sim: 'Gerar' }))) return;
     await rpc('novo_codigo_convite');
     abaEquipe();
   });
@@ -384,11 +497,13 @@ async function abaEquipe() {
 // =====================================================================
 async function abaConfig() {
   const bar = await q(sb.from('bares').select('*').eq('id', BAR).single());
-  box.innerHTML = `<div class="card" style="max-width:480px">
+  box.innerHTML = `<div class="card" style="max-width:560px">
     <h2>Dados do bar</h2>
-    <div class="field"><label>Nome</label><input id="b-nome" value="${esc(bar.nome)}"></div>
-    <div class="field"><label>Taxa de serviço (%)</label><input id="b-taxa" type="number" step="0.5" min="0" max="100" value="${bar.taxa_servico}"></div>
-    <button class="primary" id="ok">Salvar</button></div>`;
+    <p class="muted" style="margin:4px 0 20px">Aparecem no topo do app e no fechamento das contas.</p>
+    <div class="field"><label>Nome do bar</label><input id="b-nome" value="${esc(bar.nome)}"></div>
+    <div class="field"><label>Taxa de serviço (%)</label><input id="b-taxa" type="number" step="0.5" min="0" max="100" value="${bar.taxa_servico}">
+      <div class="hint">Sugerida no fechamento. O garçom pode desmarcar.</div></div>
+    <div class="row end"><button class="primary" id="ok">${ico('check', 'sm')} Salvar alterações</button></div></div>`;
   $('#ok').addEventListener('click', async () => {
     await q(sb.from('bares').update({ nome: $('#b-nome').value.trim(), taxa_servico: Number($('#b-taxa').value) }).eq('id', BAR));
     toast('Salvo', 'ok');

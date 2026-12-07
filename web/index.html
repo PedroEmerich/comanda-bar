@@ -2,67 +2,103 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Comanda Digital - Entrar</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrar · Comanda Digital</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#191919">
+  <meta name="theme-color" content="#0a0c10">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main>
-    <div class="login-box">
-      <h1 style="text-align:center">🍸 Comanda Digital</h1>
+  <div class="auth">
+    <aside class="auth-hero">
+      <div class="brand">
+        <div class="brand-logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg></div>
+        <div class="brand-txt"><b>Comanda Digital</b><span>Gestão para bares</span></div>
+      </div>
+      <div>
+        <h1>Pedido anotado.<br><span>Bar avisado na hora.</span></h1>
+        <p class="lead">Garçom lança no celular, o pedido aparece na tela do bar, o estoque baixa sozinho e você acompanha o faturamento em tempo real.</p>
+      </div>
+      <div class="feat">
+        <div><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+          <span><b>Pedidos em tempo real</b><p>Tela do bar com alerta sonoro e controle de atraso.</p></span></div>
+        <div><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span>
+          <span><b>Estoque por ficha técnica</b><p>Cada dose vendida baixa o insumo certo. Custo médio automático.</p></span></div>
+        <div><span class="ico"><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+          <span><b>Faturamento e lucro</b><p>CMV, margem, horários de pico e ranking de produtos.</p></span></div>
+      </div>
+    </aside>
 
-      <!-- Login / cadastro -->
-      <section id="tela-login" class="card hidden">
-        <div class="tabs">
-          <button data-aba="entrar" class="ativo">Entrar</button>
-          <button data-aba="cadastrar">Criar conta</button>
+    <div class="auth-form">
+      <div class="auth-box">
+        <div class="auth-brand-mobile">
+          <div class="brand" style="padding:0">
+            <div class="brand-logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg></div>
+            <div class="brand-txt"><b>Comanda Digital</b><span>Gestão para bares</span></div>
+          </div>
         </div>
-        <form id="form-auth">
-          <div class="field hidden" id="campo-nome">
-            <label>Seu nome</label>
-            <input id="nome" autocomplete="name">
-          </div>
-          <div class="field">
-            <label>E-mail</label>
-            <input id="email" type="email" required autocomplete="email">
-          </div>
-          <div class="field">
-            <label>Senha</label>
-            <input id="senha" type="password" required minlength="6" autocomplete="current-password">
-          </div>
-          <button class="primary" style="width:100%" id="btn-auth">Entrar</button>
-        </form>
-      </section>
 
-      <!-- Sem bar ainda -->
-      <section id="tela-onboarding" class="card hidden stack">
-        <h2>Bem-vindo! E agora?</h2>
-        <div>
-          <h3>Sou o dono</h3>
-          <div class="field"><label>Nome do bar</label><input id="nome-bar" placeholder="Ex: Bar do Zé"></div>
-          <button class="primary" id="btn-criar-bar" style="width:100%">Criar meu bar</button>
-        </div>
-        <hr style="border-color:var(--border)">
-        <div>
-          <h3>Sou funcionário</h3>
-          <div class="field"><label>Código do bar (peça ao dono)</label><input id="codigo" placeholder="Ex: A1B2C3" style="text-transform:uppercase"></div>
-          <button id="btn-entrar-bar" style="width:100%">Entrar no bar</button>
-        </div>
-        <button class="small" data-sair>Sair</button>
-      </section>
+        <section id="tela-carregando"><div class="loading"><span class="spinner"></span>Verificando sessão...</div></section>
 
-      <!-- Esperando liberação -->
-      <section id="tela-pendente" class="card hidden stack" style="text-align:center">
-        <h2>Aguardando liberação</h2>
-        <p class="muted">Peça ao dono do bar para liberar seu acesso em Gestão → Equipe.</p>
-        <button class="primary" onclick="location.reload()">Já liberou, atualizar</button>
-        <button class="small" data-sair>Sair</button>
-      </section>
+        <!-- Login / cadastro -->
+        <section id="tela-login" class="hidden">
+          <h2 id="auth-titulo">Bem-vindo de volta</h2>
+          <p class="muted" id="auth-sub">Entre com seu e-mail para acessar o bar.</p>
+          <div class="tabs">
+            <button type="button" data-aba="entrar" class="ativo">Entrar</button>
+            <button type="button" data-aba="cadastrar">Criar conta</button>
+          </div>
+          <form id="form-auth">
+            <div class="field hidden" id="campo-nome">
+              <label for="nome">Seu nome</label>
+              <input id="nome" autocomplete="name" placeholder="Como a equipe te chama">
+            </div>
+            <div class="field">
+              <label for="email">E-mail</label>
+              <input id="email" type="email" required autocomplete="email" placeholder="voce@email.com">
+            </div>
+            <div class="field">
+              <label for="senha">Senha</label>
+              <input id="senha" type="password" required minlength="6" autocomplete="current-password" placeholder="Mínimo 6 caracteres">
+            </div>
+            <button class="primary block lg" id="btn-auth">Entrar</button>
+          </form>
+        </section>
+
+        <!-- Sem bar ainda -->
+        <section id="tela-onboarding" class="hidden">
+          <h2>Quase lá</h2>
+          <p class="muted">Você é dono de um bar ou faz parte de uma equipe?</p>
+          <div class="opcao">
+            <h3><svg class="i sm" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M2 7h20"/></svg> Sou o dono</h3>
+            <p class="muted">Crie seu bar. Já vem com 10 mesas cadastradas.</p>
+            <div class="field"><label for="nome-bar">Nome do bar</label><input id="nome-bar" placeholder="Ex: Bar do Zé"></div>
+            <button class="primary block" id="btn-criar-bar">Criar meu bar</button>
+          </div>
+          <div class="divider">ou</div>
+          <div class="opcao">
+            <h3><svg class="i sm" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Sou funcionário</h3>
+            <p class="muted">Peça o código de 6 letras ao dono do bar.</p>
+            <div class="field"><label for="codigo">Código do bar</label>
+              <input id="codigo" placeholder="A1B2C3" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em;font-weight:600"></div>
+            <button class="block" id="btn-entrar-bar">Entrar no bar</button>
+          </div>
+          <button class="ghost block mt" data-sair>Sair da conta</button>
+        </section>
+
+        <!-- Esperando liberação -->
+        <section id="tela-pendente" class="hidden" style="text-align:center">
+          <div class="empty-ico" style="width:56px;height:56px;margin:0 auto 16px;border-radius:16px;display:grid;place-items:center;background:var(--warning-soft);color:var(--warning)">
+            <svg class="i lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <h2>Aguardando liberação</h2>
+          <p class="muted" style="margin:8px 0 24px">Peça ao dono do bar para liberar seu acesso em <b>Gestão → Equipe</b>.</p>
+          <button class="primary block" onclick="location.reload()">Já liberou? Atualizar</button>
+          <button class="ghost block mt" data-sair>Sair da conta</button>
+        </section>
+      </div>
     </div>
-  </main>
+  </div>
   <script type="module" src="js/login.js"></script>
 </body>
 </html>

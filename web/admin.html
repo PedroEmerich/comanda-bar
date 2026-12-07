@@ -2,23 +2,29 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gestão</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gestão · Comanda Digital</title>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#191919">
+  <meta name="theme-color" content="#0a0c10">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <main>
-    <div class="tabs" id="abas">
-      <button data-aba="cardapio" class="ativo">Cardápio</button>
-      <button data-aba="estoque">Estoque</button>
-      <button data-aba="mesas">Mesas</button>
-      <button data-aba="equipe">Equipe</button>
-      <button data-aba="config">Bar</button>
+    <div class="page-head">
+      <div class="titles"><div class="eyebrow">Administração</div><h1>Gestão do bar</h1>
+        <p>Cardápio, estoque, mesas, equipe e configurações.</p></div>
     </div>
-    <div id="conteudo"><p class="muted">Carregando...</p></div>
+    <div class="tabs-scroll">
+      <div class="tabs" id="abas">
+        <button data-aba="cardapio" class="ativo">Cardápio</button>
+        <button data-aba="estoque">Estoque</button>
+        <button data-aba="mesas">Mesas</button>
+        <button data-aba="equipe">Equipe</button>
+        <button data-aba="config">Configurações</button>
+      </div>
+    </div>
+    <div id="conteudo"><div class="loading"><span class="spinner"></span>Carregando...</div></div>
   </main>
   <script type="module" src="js/admin.js"></script>
 </body>
