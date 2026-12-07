@@ -1,4 +1,4 @@
-import { sb, $, $$, esc, q, rpc, toast, exigirLogin, ativarSom, bip, minutosDesde } from './core.js';
+import { sb, $, $$, esc, q, rpc, toast, exigirLogin, ativarSom, bip, minutosDesde, ico } from './core.js';
 
 const { perfil } = await exigirLogin(['admin', 'bar']);
 
@@ -7,11 +7,13 @@ let pedidos = [];
 let idsConhecidos = new Set();
 let primeiraCarga = true;
 
-$('#btn-som').addEventListener('click', () => {
+const btnSom = $('#btn-som');
+btnSom.innerHTML = `${ico('bell', 'sm')} Ativar som`;
+btnSom.addEventListener('click', () => {
   ativarSom();
   bip(1);
-  $('#btn-som').textContent = '🔔 Som ligado';
-  $('#btn-som').classList.remove('primary');
+  btnSom.innerHTML = `${ico('check', 'sm')} Som ligado`;
+  btnSom.classList.remove('primary');
 });
 
 async function carregar() {
@@ -41,9 +43,9 @@ function onde(p) {
 }
 
 const PROXIMO = {
-  novo: { status: 'preparando', txt: 'Começar ▶', cls: 'primary' },
-  preparando: { status: 'pronto', txt: 'Pronto ✔', cls: 'good' },
-  pronto: { status: 'entregue', txt: 'Entregue', cls: '' },
+  novo: { status: 'preparando', txt: 'Começar preparo', icone: 'play', cls: 'primary' },
+  preparando: { status: 'pronto', txt: 'Marcar pronto', icone: 'check', cls: 'good' },
+  pronto: { status: 'entregue', txt: 'Entregue', icone: 'send', cls: '' },
 };
 
 function card(p) {
@@ -51,23 +53,28 @@ function card(p) {
   const itens = (p.itens_pedido || []).filter((i) => !i.cancelado);
   const atrasado = p.status !== 'pronto' && min >= MIN_ATRASO;
   const prox = PROXIMO[p.status];
-  return `<div class="ticket ${p.status} ${atrasado ? 'atrasado' : ''}">
-    <div class="head"><span>#${p.numero} · ${esc(onde(p))}</span><span>${min} min</span></div>
-    <div class="muted">${esc(p.perfis?.nome || '')}</div>
-    <ul class="itens">${itens.map((i) => `<li><b>${i.quantidade}×</b> ${esc(i.produto_nome)}
-      ${i.observacao ? `<div class="obs">⚠ ${esc(i.observacao)}</div>` : ''}</li>`).join('')}</ul>
-    ${p.observacao ? `<div class="obs">📝 ${esc(p.observacao)}</div>` : ''}
-    <div class="row" style="margin-top:8px">
-      <button class="${prox.cls}" style="flex:1" data-id="${p.id}" data-st="${prox.status}">${prox.txt}</button>
-      ${p.status !== 'novo' ? `<button class="small" data-id="${p.id}" data-st="${p.status === 'pronto' ? 'preparando' : 'novo'}" title="Voltar etapa">↩</button>` : ''}
+  return `<article class="ticket ${p.status} ${atrasado ? 'atrasado' : ''}">
+    <div class="head">
+      <div><div class="numero">#${p.numero}</div><div class="onde">${esc(onde(p))}</div>
+        <div class="subtle">${esc(p.perfis?.nome || '')}</div></div>
+      <span class="tempo">${ico('clock', 'sm')} ${min} min</span>
     </div>
-  </div>`;
+    <ul class="itens">${itens.map((i) => `<li><b>${i.quantidade}×</b>${esc(i.produto_nome)}
+      ${i.observacao ? `<div class="obs">${ico('alert', 'sm')} ${esc(i.observacao)}</div>` : ''}</li>`).join('')}</ul>
+    ${p.observacao ? `<div class="obs" style="margin-bottom:12px">${ico('note', 'sm')} ${esc(p.observacao)}</div>` : ''}
+    <div class="acoes">
+      <button class="${prox.cls}" data-id="${p.id}" data-st="${prox.status}">${ico(prox.icone, 'sm')} ${prox.txt}</button>
+      ${p.status !== 'novo' ? `<button class="icon" style="height:48px;width:48px" data-id="${p.id}" data-st="${p.status === 'pronto' ? 'preparando' : 'novo'}" title="Voltar etapa">${ico('undo', 'sm')}</button>` : ''}
+    </div>
+  </article>`;
 }
+
+const VAZIO = { novo: 'Nenhum pedido novo', preparando: 'Nada em preparo', pronto: 'Nada aguardando retirada' };
 
 function render() {
   for (const s of ['novo', 'preparando', 'pronto']) {
     const lista = pedidos.filter((p) => p.status === s);
-    $(`#col-${s}`).innerHTML = lista.map(card).join('') || '<p class="muted">—</p>';
+    $(`#col-${s}`).innerHTML = lista.map(card).join('') || `<div class="kds-vazio">${VAZIO[s]}</div>`;
     $(`#c-${s}`).textContent = lista.length;
   }
   $$('[data-st]').forEach((b) => b.addEventListener('click', async () => {
@@ -89,8 +96,8 @@ sb.channel('kds-' + perfil.bar_id)
   .subscribe((status) => {
     const el = $('#status-conexao');
     const ok = status === 'SUBSCRIBED';
-    el.textContent = ok ? '● ao vivo' : 'reconectando...';
-    el.className = `badge ${ok ? 'pronto' : 'cancelado'}`;
+    el.innerHTML = `<span class="pulse"></span>${ok ? 'Ao vivo' : 'Reconectando...'}`;
+    el.className = `live ${ok ? 'on' : 'off'}`;
     if (ok) carregar();
   });
 

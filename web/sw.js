@@ -1,6 +1,6 @@
 // Service worker simples: guarda as telas para abrir rápido.
 // Dados (Supabase) sempre vêm da rede.
-const CACHE = 'comanda-v2';
+const CACHE = 'comanda-v3';
 const ARQUIVOS = [
   'index.html', 'garcom.html', 'bar.html', 'admin.html', 'relatorios.html',
   'css/style.css', 'js/core.js', 'js/config.js', 'js/login.js', 'js/garcom.js',
