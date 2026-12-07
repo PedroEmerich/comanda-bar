@@ -82,3 +82,6 @@ cross join lateral (
 
 grant select on v_historico_comandas to authenticated;
 grant select, insert, update, delete on produtos to authenticated;
+
+-- avisa a API do Supabase das colunas novas
+notify pgrst, 'reload schema';
