@@ -1,4 +1,12 @@
-import { sb, $, $$, toast, msgErro, rpc, carregarPerfil, PAGINA_DO_PAPEL } from './core.js';
+import { sb, $, $$, toast, msgErro, rpc, carregarPerfil, PAGINA_DO_PAPEL, ico } from './core.js';
+
+// logins do seed_demo.sql (bar "Boteco da Esquina")
+const DEMO = {
+  gerente: { email: 'dono@demo.comanda', pagina: 'relatorios.html' },
+  garcom: { email: 'ana@demo.comanda', pagina: 'garcom.html' },
+  bar: { email: 'diego@demo.comanda', pagina: 'bar.html' },
+};
+const DEMO_SENHA = 'demo1234';
 
 let aba = 'entrar';
 
@@ -25,6 +33,7 @@ $$('[data-aba]').forEach((b) => b.addEventListener('click', () => {
   $('#auth-titulo').textContent = cad ? 'Crie sua conta' : 'Bem-vindo de volta';
   $('#auth-sub').textContent = cad ? 'Leva menos de um minuto. Depois você cria ou entra em um bar.' : 'Entre com seu e-mail para acessar o bar.';
   $('#senha').autocomplete = cad ? 'new-password' : 'current-password';
+  $('#demo-box').classList.toggle('hidden', cad);
 }));
 
 $('#form-auth').addEventListener('submit', async (e) => {
@@ -73,6 +82,28 @@ $('#btn-entrar-bar').addEventListener('click', async () => {
 $$('[data-sair]').forEach((b) => b.addEventListener('click', async () => {
   await sb.auth.signOut();
   mostrar('#tela-login');
+}));
+
+
+$$('[data-ico]').forEach((el) => { el.innerHTML = ico(el.dataset.ico); });
+
+$$('[data-demo]').forEach((b) => b.addEventListener('click', async () => {
+  const d = DEMO[b.dataset.demo];
+  $$('[data-demo]').forEach((x) => { x.disabled = true; });
+  b.classList.add('carregando');
+  try {
+    await sb.auth.signOut();
+    const { error } = await sb.auth.signInWithPassword({ email: d.email, password: DEMO_SENHA });
+    if (error) {
+      if (/invalid/i.test(error.message)) throw new Error('Demo não encontrado. Rode supabase/seed_demo.sql no Supabase.');
+      throw error;
+    }
+    location.href = d.pagina;
+  } catch (err) {
+    toast(msgErro(err), 'erro');
+    $$('[data-demo]').forEach((x) => { x.disabled = false; });
+    b.classList.remove('carregando');
+  }
 }));
 
 rotear();

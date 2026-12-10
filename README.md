@@ -59,7 +59,7 @@ custo do produto (você informa), foto do produto e o histórico de comandas.
 Para ver o app cheio de dados (30 dias de vendas, estoque, equipe, pedidos na tela do bar):
 
 1. Supabase → **SQL Editor → New query** → cole `supabase/seed_demo.sql` → **Run**.
-2. Entre no site com um destes logins (senha `demo1234`):
+2. Na tela de login, clique em **Gerente**, **Garçom / balcão** ou **Bar** (entra direto). Ou use um destes logins (senha `demo1234`):
 
 | E-mail | Função |
 |---|---|
