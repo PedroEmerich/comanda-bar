@@ -143,7 +143,7 @@ async function detalhe(c) {
         ${pags.map((p) => `<div class="linha"><span>${ico('money', 'sm')} ${FORMAS[p.forma] || p.forma}</span><b>${brl(p.valor)}</b></div>`).join('')}
       </div>`,
     rodape: c.status === 'aberta'
-      ? `<button data-fechar>Fechar</button><a class="btn primary" href="garcom.html#comanda=${c.id}" style="background:var(--accent);border-color:var(--accent);color:#fff">Abrir comanda</a>`
+      ? `<button data-fechar>Fechar</button><a class="btn primary" href="garcom.html#comanda=${c.id}" style="background:var(--accent);border-color:var(--accent);color:var(--on-accent)">Abrir comanda</a>`
       : '<button data-fechar>Fechar</button>',
   }), { wide: true });
 }
