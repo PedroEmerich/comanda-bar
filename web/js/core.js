@@ -201,6 +201,7 @@ export const PAGINA_DO_PAPEL = {
 
 const MENU = [
   { href: 'garcom.html', txt: 'Comandas', icone: 'comandas', papeis: ['admin', 'garcom', 'caixa'] },
+  { href: 'bar.html', txt: 'Tela do bar', icone: 'bar', papeis: ['admin'] },
   { href: 'historico.html', txt: 'Histórico', icone: 'history', papeis: ['admin', 'garcom', 'caixa'] },
   { href: 'admin.html', txt: 'Gestão', icone: 'gestao', papeis: ['admin'] },
   { href: 'relatorios.html', txt: 'Relatórios', icone: 'relatorios', papeis: ['admin'] },
@@ -282,6 +283,7 @@ function montarSolo(perfil, bar) {
 }
 
 // PWA
+// (caminho a partir deste arquivo: funciona também nas páginas de /demo/)
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  try { navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch(() => {}); } catch { /* navegador restrito */ }
 }

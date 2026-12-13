@@ -2,11 +2,13 @@ import { sb, $, $$, esc, q, rpc, toast, exigirLogin, ativarSom, bip, minutosDesd
 
 const { perfil } = await exigirLogin(['admin', 'bar']);
 
+const MIN_ATENCAO = 5; // minutos até o card ficar laranja
 const MIN_ATRASO = 10; // minutos até o card ficar vermelho
 let pedidos = [];   // na fila (novo / preparando)
 let feitos = [];    // prontos nos últimos 30 min
 let fotos = {};     // produto_id -> produto (foto)
 let idsConhecidos = new Set();
+let chegaram = new Set(); // pedidos que acabaram de chegar: o card entra animado
 let primeiraCarga = true;
 
 const btnSom = $('#btn-som');
@@ -39,9 +41,11 @@ async function carregar() {
     bip(2);
     toast(`Novo pedido #${novos.map((n) => n.numero).join(', #')}`);
   }
+  chegaram = new Set(primeiraCarga ? [] : novos.map((n) => n.id));
   idsConhecidos = new Set(pedidos.map((p) => p.id));
   primeiraCarga = false;
   render();
+  chegaram.clear();
 }
 
 function onde(p) {
@@ -52,33 +56,52 @@ function onde(p) {
   return partes.join(' · ') || 'Balcão';
 }
 
+const hora = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const ativos = (p) => (p.itens_pedido || []).filter((it) => !it.cancelado);
+const qtdItens = (p) => ativos(p).reduce((s, it) => s + it.quantidade, 0);
+
+// Um card por pedido: cor do topo mostra o tempo de espera
 function card(p, i) {
   const min = minutosDesde(p.criado_em);
-  const itens = (p.itens_pedido || []).filter((it) => !it.cancelado);
-  const atrasado = min >= MIN_ATRASO;
-  return `<article class="ticket ${i === 0 ? 'primeiro' : ''} ${atrasado ? 'atrasado' : ''}">
-    <div class="head">
-      <div><div class="ordem">${i === 0 ? 'Próximo' : `${i + 1}º da fila`}</div>
-        <div class="numero">#${p.numero} <span class="onde">· ${esc(onde(p))}</span></div>
-        <div class="subtle">${esc(p.perfis?.nome || '')} · ${new Date(p.criado_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div></div>
-      <span class="tempo">${ico('clock', 'sm')} ${min} min</span>
+  const n = qtdItens(p);
+  const estado = min >= MIN_ATRASO ? 'atrasado' : min >= MIN_ATENCAO ? 'atencao' : '';
+  const meta = [p.perfis?.nome, hora(p.criado_em), `${n} ${n === 1 ? 'item' : 'itens'}`].filter(Boolean).map(esc).join(' · ');
+  return `<article class="pcard ${estado} ${i === 0 ? 'primeiro' : ''} ${chegaram.has(p.id) ? 'chegou' : ''}">
+    <header class="pcard-topo">
+      <span class="pcard-pos">${i === 0 ? `${ico('zap', 'sm')} Próximo` : `${i + 1}º da fila`}</span>
+      <span class="pcard-tempo">${ico('clock', 'sm')} ${min} min</span>
+    </header>
+    <div class="pcard-id">
+      <span class="pcard-num">#${p.numero}</span>
+      <div class="pcard-onde"><b>${esc(onde(p))}</b><span>${meta}</span></div>
     </div>
-    <ul class="itens">${itens.map((it) => `<li>${foto(fotos[it.produto_id] || { nome: it.produto_nome })}
-      <div><b>${it.quantidade}×</b> ${esc(it.produto_nome)}
-      ${it.observacao ? `<div class="obs">${ico('alert', 'sm')} ${esc(it.observacao)}</div>` : ''}</div></li>`).join('')}</ul>
-    ${p.observacao ? `<div class="obs" style="margin-bottom:12px">${ico('note', 'sm')} ${esc(p.observacao)}</div>` : ''}
-    <button class="good confirmar" data-ok="${p.id}">${ico('check')} Confirmar · pronto</button>
+    <ul class="pcard-itens">${ativos(p).map((it) => `<li>${foto(fotos[it.produto_id] || { nome: it.produto_nome })}
+      <div class="grow"><div class="pcard-prod"><b>${it.quantidade}×</b> ${esc(it.produto_nome)}</div>
+      ${it.observacao ? `<div class="pcard-obs">${ico('alert', 'sm')} ${esc(it.observacao)}</div>` : ''}</div></li>`).join('')}</ul>
+    ${p.observacao ? `<div class="pcard-nota">${ico('note', 'sm')} ${esc(p.observacao)}</div>` : ''}
+    <button class="good pcard-ok" data-ok="${p.id}">${ico('check')} Pronto</button>
   </article>`;
 }
 
 function render() {
+  const atrasados = pedidos.filter((p) => minutosDesde(p.criado_em) >= MIN_ATRASO).length;
+  const itens = pedidos.reduce((s, p) => s + qtdItens(p), 0);
   $('#qtd').textContent = pedidos.length;
+  $('#resumo').innerHTML = `
+    <div class="stat-pill"><span class="sw" style="background:var(--accent)"></span><b>${pedidos.length}</b><span>na fila</span></div>
+    <div class="stat-pill"><span class="sw" style="background:var(--text-3)"></span><b>${itens}</b><span>itens para preparar</span></div>
+    <div class="stat-pill"><span class="sw" style="background:var(--critical)"></span><b>${atrasados}</b><span>atrasados (${MIN_ATRASO}+ min)</span></div>
+    <div class="stat-pill"><span class="sw" style="background:var(--good)"></span><b>${feitos.length}</b><span>prontos há pouco</span></div>`;
+
   $('#fila').innerHTML = pedidos.length ? pedidos.map(card).join('')
     : `<div class="bar-vazio" style="grid-column:1/-1"><div class="empty-ico">${ico('check', 'lg')}</div>
         <b>Tudo em dia</b>Nenhum pedido esperando. Os novos aparecem aqui sozinhos.</div>`;
 
   $('#feitos-box').classList.toggle('hidden', !feitos.length);
-  $('#feitos').innerHTML = feitos.map((p) => `<div class="feito"><b>#${p.numero}</b> ${esc(onde(p))}
+  $('#feitos').innerHTML = feitos.map((p) => `<div class="feito">
+    <div class="feito-topo"><b>#${p.numero}</b><span class="badge ok">${ico('check', 'sm')} Pronto</span></div>
+    <div class="feito-onde">${esc(onde(p))}</div>
+    <div class="subtle">há ${minutosDesde(p.atualizado_em)} min${p.perfis?.nome ? ` · ${esc(p.perfis.nome)}` : ''}</div>
     <button class="small ghost" data-desfazer="${p.id}">${ico('undo', 'sm')} Desfazer</button></div>`).join('');
 
   $$('[data-ok]').forEach((b) => b.addEventListener('click', () => mudar(b, b.dataset.ok, 'pronto')));
@@ -86,13 +109,18 @@ function render() {
 }
 
 async function mudar(btn, id, status) {
+  const cartao = btn.closest('.pcard, .feito');
   btn.disabled = true;
+  cartao?.classList.add('saindo');
   try {
     await rpc('mudar_status_pedido', { p_pedido_id: id, p_status: status });
     if (status === 'pronto') idsConhecidos.delete(id);
     else idsConhecidos.add(id);
     await carregar();
-  } catch { btn.disabled = false; }
+  } catch {
+    btn.disabled = false;
+    cartao?.classList.remove('saindo');
+  }
 }
 
 // tempo real: qualquer mudança em pedidos/itens recarrega

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Modo demonstração: cópia de ../garcom.html (mudou lá? mude aqui também).
+       O importmap troca o Supabase por dados fictícios guardados no navegador. -->
+  <script type="importmap">
+    { "imports": { "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm": "./js/supabase-mock.js" } }
+  </script>
+  <title>Comandas · Demonstração</title>
+  <meta name="theme-color" content="#081326">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <main id="app"><div class="loading"><span class="spinner"></span>Carregando...</div></main>
+  <script type="module" src="js/demo.js"></script>
+  <script type="module" src="../js/garcom.js"></script>
+</body>
+</html>

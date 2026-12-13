@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    // "/demo" sem a barra no fim quebra os caminhos relativos (a Vercel não redireciona sozinha)
+    if (!/\/$|\.html$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search + location.hash);
+  </script>
+  <!-- Modo demonstração: escolha de perfil. O importmap troca o Supabase por dados fictícios no navegador. -->
+  <script type="importmap">
+    { "imports": { "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm": "./js/supabase-mock.js" } }
+  </script>
+  <title>Demonstração · Comanda Digital</title>
+  <meta name="description" content="Teste a Comanda Digital sem cadastro: um bar fictício com cardápio, estoque, tela do bar em cards e relatórios.">
+  <meta name="theme-color" content="#081326">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-hero">
+      <div class="brand">
+        <div class="brand-logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg></div>
+        <div class="brand-txt"><b>Comanda Digital</b><span>Demonstração</span></div>
+      </div>
+      <div>
+        <h1>Teste o app.<br><span>Sem cadastro.</span></h1>
+        <p class="lead">Um bar fictício, o Boteco da Esquina, com cardápio, estoque e 30 dias de vendas. Use à vontade: nada aqui vai para o servidor.</p>
+      </div>
+      <div class="passos-demo">
+        <div><span class="n">1</span><span><b>Lance um pedido como garçom</b><p>Abra uma mesa, escolha os itens e envie para o bar.</p></span></div>
+        <div><span class="n">2</span><span><b>Veja o pedido chegar no bar</b><p>Cada pedido vira um card, com foto, tempo de espera e alerta de atraso.</p></span></div>
+        <div><span class="n">3</span><span><b>Feche a conta e veja o resultado</b><p>Como dono: faturamento, lucro, estoque e histórico.</p></span></div>
+      </div>
+    </aside>
+
+    <div class="auth-form">
+      <div class="auth-box">
+        <div class="auth-brand-mobile">
+          <div class="brand" style="padding:0">
+            <div class="brand-logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg></div>
+            <div class="brand-txt"><b>Comanda Digital</b><span>Demonstração</span></div>
+          </div>
+        </div>
+
+        <h2>Escolha um perfil</h2>
+        <p class="muted">Cada pessoa da equipe vê o app de um jeito.</p>
+        <div class="perfis" id="perfis"><div class="loading"><span class="spinner"></span>Preparando o bar...</div></div>
+
+        <div class="dica-demo">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          <span>Dica: abra a <a href="bar.html?perfil=diego" target="_blank" rel="noopener">tela do bar em outra aba</a>
+            e lance pedidos como garçom aqui. Os cards chegam na hora, com som.</span>
+        </div>
+        <div class="rodape-demo">
+          <span>Dados fictícios, salvos só neste navegador.</span>
+          <button class="small ghost" id="recomecar">Recomeçar dados</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/inicio.js"></script>
+</body>
+</html>

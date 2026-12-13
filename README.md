@@ -13,10 +13,11 @@ comanda-bar/
 └── web/                    ← site (sobe na Vercel)
     ├── index.html          login / criar bar / entrar com código
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
-    ├── bar.html            tela do bar: fila única, botão Confirmar (login de bartender)
+    ├── bar.html            tela do bar: um card por pedido, botão Pronto (bartender e admin)
     ├── historico.html      todas as comandas (mesa e balcão), com detalhes
     ├── admin.html          cardápio, ficha técnica, estoque, mesas, equipe
     ├── relatorios.html     faturamento, CMV, lucro, top produtos, pagamentos, garçons
+    ├── demo/               demonstração sem cadastro e sem Supabase (veja abaixo)
     └── js/config.js        ← COLOCAR URL E CHAVE DO SUPABASE AQUI
 ```
 
@@ -73,6 +74,21 @@ Rodar de novo apaga o demo e recria com datas atualizadas.
 
 Só quer as fotos? Rode `supabase/fotos_produtos.sql`. Ele coloca a foto pelo nome do produto
 (Heineken long neck, Mojito, Batata frita...) e não troca foto que você já colocou.
+
+## Demonstração sem cadastro (`/demo/`)
+
+Quer mostrar o app para alguém sem criar conta? Abra **`seu-site.vercel.app/demo/`**.
+
+- Escolha um perfil (Dono, Garçom, Bartender, Caixa) e use à vontade: abrir mesa, lançar pedido,
+  tela do bar, fechar conta, estoque, relatórios.
+- É um bar fictício com 30 dias de vendas. Tudo fica **só no navegador** de quem testa
+  (nada vai para o Supabase). Abas abertas conversam entre si: lance um pedido como garçom
+  e veja o card chegar na tela do bar em outra aba. Na tela do bar há **Simular pedido**.
+- **Recomeçar** (na faixa do topo) apaga o que foi feito. Depois de 3 h parado, ou no dia seguinte, os dados são gerados de novo.
+
+Como funciona: as páginas de `web/demo/` usam os mesmos `js/*.js` do app. Um *import map* troca o
+Supabase por `demo/js/supabase-mock.js`, que imita as tabelas e as funções do `schema.sql` em JavaScript.
+Mudou o HTML de uma tela (ex: `garcom.html`)? Copie a mudança para `demo/garcom.html`.
 
 ## 4. Primeiro uso
 

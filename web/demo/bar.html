@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Modo demonstração: cópia de ../bar.html (mudou lá? mude aqui também).
+       O importmap troca o Supabase por dados fictícios guardados no navegador. -->
+  <script type="importmap">
+    { "imports": { "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm": "./js/supabase-mock.js" } }
+  </script>
+  <title>Tela do bar · Demonstração</title>
+  <meta name="theme-color" content="#081326">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <main class="full">
+    <div class="page-head">
+      <div class="titles"><div class="eyebrow">Fila de preparo</div><h1>Pedidos <span id="qtd" class="badge accent" style="font-size:14px;vertical-align:middle">0</span></h1>
+        <p>Cada card é um pedido, do mais antigo para o mais novo. Terminou? Toque em <b>Pronto</b>.</p></div>
+      <div class="actions">
+        <span id="status-conexao" class="live"><span class="pulse"></span>Conectando...</span>
+        <button id="btn-som" class="primary"></button>
+      </div>
+    </div>
+    <div id="resumo" class="stats-strip"></div>
+    <div id="fila" class="fila"></div>
+    <div id="feitos-box" class="hidden">
+      <div class="section-head"><h2>Prontos agora há pouco</h2><span class="subtle">Errou? Toque em desfazer.</span></div>
+      <div id="feitos" class="feitos"></div>
+    </div>
+  </main>
+  <script type="module" src="js/demo.js"></script>
+  <script type="module" src="../js/bar.js"></script>
+</body>
+</html>
