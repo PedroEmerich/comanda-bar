@@ -24,7 +24,8 @@ function render() {
   }).join('');
   document.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
     entrarComo(b.dataset.id);
-    location.href = PERFIS.find(([id]) => id === b.dataset.id)[2];
+    // perfil também na URL: se o navegador bloquear o armazenamento, a próxima tela ainda sabe quem é
+    location.href = `${PERFIS.find(([id]) => id === b.dataset.id)[2]}?perfil=${b.dataset.id}`;
   }));
 }
 
