@@ -39,7 +39,7 @@ async function carregar() {
   const novos = pedidos.filter((p) => !idsConhecidos.has(p.id));
   if (!primeiraCarga && novos.length) {
     bip(2);
-    toast(`Novo pedido #${novos.map((n) => n.numero).join(', #')}`);
+    avisarNovos(novos.map((n) => n.numero));
   }
   chegaram = new Set(primeiraCarga ? [] : novos.map((n) => n.id));
   idsConhecidos = new Set(pedidos.map((p) => p.id));
@@ -47,6 +47,24 @@ async function carregar() {
   render();
   chegaram.clear();
 }
+
+// Aviso de pedido novo: um só na tela, juntando os números que chegam em sequência
+// (mesa grande pede tudo junto: nada de pilha de avisos cobrindo a tela)
+let avisados = [];
+let zerarAvisos;
+function avisarNovos(nums) {
+  avisados = [...avisados, ...nums];
+  $$('#toasts .toast.pedido').forEach((t) => t.remove());
+  toast(avisados.length === 1 ? `Novo pedido #${avisados[0]}` : `${avisados.length} pedidos novos: #${avisados.join(', #')}`, 'pedido');
+  clearTimeout(zerarAvisos);
+  zerarAvisos = setTimeout(() => { avisados = []; }, 3500);
+}
+
+// Fila maior que a tela: a borda direita esmaece (tem mais card para o lado)
+const fila = $('#fila');
+const marcarSobra = () => fila.classList.toggle('sobra', fila.scrollLeft + fila.clientWidth < fila.scrollWidth - 4);
+fila.addEventListener('scroll', marcarSobra, { passive: true });
+addEventListener('resize', marcarSobra);
 
 function onde(p) {
   const c = p.comandas || {};
@@ -93,8 +111,8 @@ function render() {
     <div class="stat-pill"><span class="sw" style="background:var(--critical)"></span><b>${atrasados}</b><span>atrasados (${MIN_ATRASO}+ min)</span></div>
     <div class="stat-pill"><span class="sw" style="background:var(--good)"></span><b>${feitos.length}</b><span>prontos há pouco</span></div>`;
 
-  $('#fila').innerHTML = pedidos.length ? pedidos.map(card).join('')
-    : `<div class="bar-vazio" style="grid-column:1/-1"><div class="empty-ico">${ico('check', 'lg')}</div>
+  fila.innerHTML = pedidos.length ? pedidos.map(card).join('')
+    : `<div class="bar-vazio"><div class="empty-ico">${ico('check', 'lg')}</div>
         <b>Tudo em dia</b>Nenhum pedido esperando. Os novos aparecem aqui sozinhos.</div>`;
 
   $('#feitos-box').classList.toggle('hidden', !feitos.length);
@@ -104,6 +122,7 @@ function render() {
     <div class="subtle">há ${minutosDesde(p.atualizado_em)} min${p.perfis?.nome ? ` · ${esc(p.perfis.nome)}` : ''}</div>
     <button class="small ghost" data-desfazer="${p.id}">${ico('undo', 'sm')} Desfazer</button></div>`).join('');
 
+  marcarSobra();
   $$('[data-ok]').forEach((b) => b.addEventListener('click', () => mudar(b, b.dataset.ok, 'pronto')));
   $$('[data-desfazer]').forEach((b) => b.addEventListener('click', () => mudar(b, b.dataset.desfazer, 'novo')));
 }

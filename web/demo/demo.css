@@ -14,8 +14,8 @@ body.demo-on #toasts { top: calc(var(--demo-h) + 12px); }
 .demo-faixa {
   position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: var(--demo-h);
   display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px;
-  background: #0b1a33; border-bottom: 1px solid rgba(212, 175, 55, .4);
-  font-size: 13px; color: var(--text-2);
+  background: #06142b; border-bottom: 1px solid rgba(212, 175, 55, .5);
+  font-size: 13px; color: var(--on-navy-2);
 }
 .demo-tag {
   display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 3px 10px; border-radius: 99px;
@@ -23,9 +23,14 @@ body.demo-on #toasts { top: calc(var(--demo-h) + 12px); }
 }
 .demo-tag svg.i { width: 12px; height: 12px; fill: currentColor; }
 .demo-quem { min-width: 0; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.demo-quem b { color: var(--text); font-weight: 600; }
+.demo-quem b { color: var(--on-navy); font-weight: 600; }
 .demo-acoes { display: flex; gap: 6px; flex: none; }
-.demo-acoes button { height: 32px; padding: 0 12px; font-size: 13px; }
+.demo-acoes button { height: 32px; padding: 0 12px; font-size: 13px;
+  background: transparent; border-color: rgba(255, 255, 255, .22); color: var(--on-navy); }
+.demo-acoes button:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .4); }
+.demo-acoes button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.demo-acoes button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.demo-acoes button.ghost { border-color: transparent; color: var(--on-navy-2); }
 @media (max-width: 760px) {
   .demo-longo { display: none; }
   .demo-acoes .rotulo { display: none; }
@@ -42,28 +47,29 @@ body.demo-on #toasts { top: calc(var(--demo-h) + 12px); }
 .passos-demo div { display: flex; gap: 14px; align-items: flex-start; }
 .passos-demo .n {
   width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none;
-  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); color: var(--accent-light); font-weight: 700;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); color: var(--accent); font-weight: 700;
 }
 .passos-demo b { display: block; font-size: 14px; }
-.passos-demo p { font-size: 13px; color: var(--text-2); }
+.passos-demo p { font-size: 13px; color: var(--on-navy-2); }
 
 .perfis { display: grid; gap: 10px; margin: 20px 0; }
 .perfil {
   display: flex; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; height: auto; padding: 14px 16px;
   text-align: left; white-space: normal; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(11, 31, 63, .05);
 }
-.perfil:hover { background: var(--surface-2); border-color: rgba(212, 175, 55, .55); }
-.perfil .avatar { width: 44px; height: 44px; font-size: 14px; }
+.perfil:hover { background: #fffdf6; border-color: var(--accent); }
+.perfil .avatar { width: 44px; height: 44px; font-size: 14px; background: var(--navy); color: var(--on-navy); }
 .perfil.dono .avatar { background: var(--accent); color: var(--on-accent); }
 .perfil .txt { flex: 1; min-width: 0; }
 .perfil .txt b { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; }
 .perfil .txt span { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--text-2); }
 .perfil > svg.i { color: var(--text-3); }
-.perfil:hover > svg.i { color: var(--accent-light); }
+.perfil:hover > svg.i { color: var(--accent-ink); }
 
 .dica-demo { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--radius);
-  background: var(--accent-soft); border: 1px solid rgba(212, 175, 55, .3); font-size: 14px; color: var(--text-2); }
-.dica-demo svg.i { color: var(--accent-hover); margin-top: 1px; }
-.dica-demo a { font-weight: 600; }
+  background: var(--accent-soft); border: 1px solid rgba(212, 175, 55, .45); font-size: 14px; color: var(--text-2); }
+.dica-demo svg.i { color: var(--accent-ink); margin-top: 1px; }
+.dica-demo a, .rodape-demo a { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .rodape-demo { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 20px;
   font-size: 13px; color: var(--text-3); }

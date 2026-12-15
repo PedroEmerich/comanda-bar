@@ -13,7 +13,7 @@ comanda-bar/
 └── web/                    ← site (sobe na Vercel)
     ├── index.html          login / criar bar / entrar com código
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
-    ├── bar.html            tela do bar: um card por pedido, botão Pronto (bartender e admin)
+    ├── bar.html            tela do bar: cards lado a lado, do mais antigo ao mais novo (bartender e admin)
     ├── historico.html      todas as comandas (mesa e balcão), com detalhes
     ├── admin.html          cardápio, ficha técnica, estoque, mesas, equipe
     ├── relatorios.html     faturamento, CMV, lucro, top produtos, pagamentos, garçons
