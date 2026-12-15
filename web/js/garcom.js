@@ -25,11 +25,14 @@ const tempo = (iso) => {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
 };
 
+// item de geladeira: o garçom mesmo pega (não vai pra tela do bar)
+const geladeira = (i) => st.produtos.find((p) => p.id === i.produto_id)?.vai_pro_bar === false;
+
 // ---------------- dados ----------------
 async function carregarBase() {
   const [mesas, produtos] = await Promise.all([
     q(sb.from('mesas').select('*').eq('ativa', true).order('numero')),
-    q(sb.from('produtos').select('id,nome,preco,descricao,foto_url,categoria_id,categorias(nome,ordem)').eq('ativo', true).order('nome')),
+    q(sb.from('produtos').select('*,categorias(nome,ordem)').eq('ativo', true).order('nome')), // '*': pega vai_pro_bar se existir
   ]);
   st.mesas = mesas;
   st.produtos = produtos.sort(ordemProduto);
@@ -221,11 +224,12 @@ function telaComanda() {
             ${itens.map((i) => `
               <div class="item-linha ${i.cancelado ? 'cancelado' : ''}">
                 <span class="q">${i.quantidade}×</span>
-                <div class="grow"><div class="nome">${esc(i.produto_nome)}</div>
+                <div class="grow"><div class="nome">${esc(i.produto_nome)}${geladeira(i) ? ' <span class="tag-gel">Geladeira</span>' : ''}</div>
                   ${i.observacao ? `<div class="obs">${esc(i.observacao)}</div>` : ''}
                   ${i.cancelado ? `<div class="subtle">Cancelado${i.motivo_cancel ? ': ' + esc(i.motivo_cancel) : ''}</div>` : ''}</div>
                 <span class="preco">${brl(i.quantidade * i.preco_unitario)}</span>
-                ${i.cancelado ? '<span style="width:34px"></span>' : `<button class="icon small ghost" data-cancel="${i.id}" title="Cancelar item">${ico('x', 'sm')}</button>`}
+                ${i.cancelado || ['pronto', 'entregue'].includes(ped.status) ? '<span style="width:34px"></span>'
+                  : `<button class="icon small ghost" data-cancel="${i.id}" title="Cancelar item">${ico('x', 'sm')}</button>`}
               </div>`).join('')}
           </div>`).join('')}
       </div>

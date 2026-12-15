@@ -67,6 +67,8 @@ create table if not exists produtos (
 -- Bancos antigos: garante as colunas novas
 alter table produtos add column if not exists custo numeric(10,2) check (custo >= 0);
 alter table produtos add column if not exists foto_url text;
+-- false = item de geladeira (long neck, lata, água): o garçom pega, não vai pra tela do bar
+alter table produtos add column if not exists vai_pro_bar boolean not null default true;
 
 -- Insumo = o que fica no estoque (garrafa, dose, limão, lata...)
 create table if not exists insumos (
@@ -395,6 +397,7 @@ declare
   v_bar uuid := exigir_papel(array['admin','garcom','caixa']);
   v_status text; v_pedido uuid; v_numero int;
   v_item jsonb; v_prod produtos; v_qtd int; v_custo numeric; v_item_id uuid;
+  v_vai_bar boolean := false;
 begin
   select status into v_status from comandas
   where id = p_comanda_id and bar_id = v_bar for update;
@@ -423,6 +426,7 @@ begin
     if not found then raise exception 'Produto inválido ou inativo'; end if;
 
     v_custo := coalesce(v_prod.custo, 0);  -- custo informado pelo dono
+    if v_prod.vai_pro_bar then v_vai_bar := true; end if;
 
     insert into itens_pedido (bar_id, pedido_id, comanda_id, produto_id, produto_nome,
                               quantidade, preco_unitario, custo_unitario, observacao)
@@ -436,6 +440,11 @@ begin
            'Pedido #' || v_numero
     from ficha_tecnica f where f.produto_id = v_prod.id;
   end loop;
+
+  -- só geladeira: o garçom mesmo pega, o pedido nem passa pelo bar
+  if not v_vai_bar then
+    update pedidos set status = 'entregue' where id = v_pedido;
+  end if;
 
   return v_pedido;
 end $$;
@@ -492,6 +501,9 @@ begin
   where i.id = p_item_id and i.bar_id = v_bar;
   if not found then raise exception 'Item não encontrado'; end if;
   if v_status_com <> 'aberta' then raise exception 'Comanda já fechada'; end if;
+  if v_papel <> 'admin' and v_status_ped in ('pronto','entregue') then
+    raise exception 'Pedido já saiu do bar. Não dá mais para cancelar.';
+  end if;
   if v_papel = 'garcom' and v_status_ped <> 'novo' then
     raise exception 'Pedido já em preparo. Peça ao caixa/admin para cancelar.';
   end if;
@@ -507,6 +519,9 @@ declare
 begin
   select status into v_status from pedidos where id = p_pedido_id and bar_id = v_bar;
   if not found then raise exception 'Pedido não encontrado'; end if;
+  if v_papel <> 'admin' and v_status in ('pronto','entregue') then
+    raise exception 'Pedido já saiu do bar. Não dá mais para cancelar.';
+  end if;
   if v_papel = 'garcom' and v_status <> 'novo' then
     raise exception 'Pedido já em preparo. Peça ao caixa/admin para cancelar.';
   end if;

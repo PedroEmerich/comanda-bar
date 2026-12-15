@@ -75,6 +75,10 @@ const PRODUTOS = [
   ['Petiscos', 'Espeto de queijo coalho', 'Com melaço', 14.00, 2.80, 25, 'queijo-coalho', { 'Queijo coalho (espeto)': 1 }],
 ];
 
+// Geladeira: bebida pronta, o garçom pega. Não vai pra tela do bar.
+const GELADEIRA = ['Heineken long neck', 'Stella Artois long neck', 'Original 600ml', 'Balde 5 Heineken',
+  'Refrigerante lata', 'Água mineral', 'Água com gás', 'Red Bull'];
+
 export const foto = (arq) => `../img/produtos/${arq}.jpg`;
 
 // Observação que combina com o produto (nada de "pouco açúcar" na cerveja)
@@ -153,7 +157,7 @@ export function gerarDados(agora = Date.now()) {
   const fichaDe = {}, catDe = {};
   for (const [cat, nome, descricao, preco, custo, , arq, ficha] of PRODUTOS) {
     const p = { id: id('pr'), bar_id: BAR, categoria_id: catId(cat), nome, descricao, preco, custo,
-      foto_url: foto(arq), ativo: true, criado_em: iso(agora - 40 * D) };
+      foto_url: foto(arq), ativo: true, vai_pro_bar: !GELADEIRA.includes(nome), criado_em: iso(agora - 40 * D) };
     T.produtos.push(p);
     catDe[p.id] = cat;
     fichaDe[p.id] = Object.entries(ficha).map(([ins, q]) => ({ insumo: insumo[ins], q }));
@@ -161,7 +165,7 @@ export function gerarDados(agora = Date.now()) {
   }
   // produto fora de linha (sai do cardápio, aparece na gestão)
   T.produtos.push({ id: id('pr'), bar_id: BAR, categoria_id: catId('Drinks'), nome: 'Negroni', descricao: 'Fora de linha',
-    preco: 38, custo: null, foto_url: foto('negroni'), ativo: false, criado_em: iso(agora - 40 * D) });
+    preco: 38, custo: null, foto_url: foto('negroni'), ativo: false, vai_pro_bar: true, criado_em: iso(agora - 40 * D) });
 
   // sorteio ponderado: mais vendido sai mais
   const pesos = PRODUTOS.map(([, nome, , , , peso]) => ({ p: T.produtos.find((x) => x.nome === nome), peso }))
@@ -299,8 +303,12 @@ export function gerarDados(agora = Date.now()) {
       const extra = j === 1 && (i === 1 || i === 4) ? { observacao: i === 1 ? 'Levar tudo junto' : 'Cliente com pressa' } : {};
       const ped = novoPedido(com, garcom, j === 0 ? 'entregue' : status, t, extra);
       const n = 1 + Math.floor(r() * 3);
+      const ja = new Set();
       for (let x = 0; x < n; x++) {
-        const prod = sortearProduto();
+        let prod = sortearProduto();
+        while (j === 1 && x === 0 && !prod.vai_pro_bar) prod = sortearProduto(); // 1º item sempre é do bar
+        if (ja.has(prod.id)) continue; // mesmo produto duas vezes no pedido: fica uma linha só
+        ja.add(prod.id);
         const extraIt = r() < 0.2 ? { observacao: obsPara(catDe[prod.id], prod.nome, r) } : {};
         baixarItem(novoItem(ped, prod, 1 + Math.floor(r() * 2), t, extraIt), true, garcom);
       }
