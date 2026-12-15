@@ -5,11 +5,11 @@ Todas vindas do Wikimedia Commons; autor e licença exatos (CC BY / CC BY-SA / d
 - agua-gas.jpg — foto enviada pelo dono do projeto
 - aperol.jpg — foto enviada pelo dono do projeto
 - balde-heineken.jpg — foto enviada pelo dono do projeto
-- batata.jpg — https://commons.wikimedia.org/wiki/File:French_Fries.JPG — Wikimedia Commons (autor/licença na página do arquivo)
+- batata.jpg — foto enviada pelo dono do projeto
 - caipirinha-limao.jpg — foto enviada pelo dono do projeto
 - caipirinha-maracuja.jpg — foto enviada pelo dono do projeto
 - chopp.jpg — foto enviada pelo dono do projeto
-- frango-passarinho.jpg — https://commons.wikimedia.org/wiki/File:Frango.à.passarinho.2.jpg — Wikimedia Commons (autor/licença na página do arquivo)
+- frango-passarinho.jpg — foto enviada pelo dono do projeto
 - gin-tonica.jpg — foto enviada pelo dono do projeto
 - heineken.jpg — foto enviada pelo dono do projeto
 - jack.jpg — foto enviada pelo dono do projeto
@@ -23,5 +23,5 @@ Todas vindas do Wikimedia Commons; autor e licença exatos (CC BY / CC BY-SA / d
 - caipiroska-morango.jpg — foto enviada pelo dono do projeto
 - cachaca.jpg — foto enviada pelo dono do projeto
 - agua.jpg — foto enviada pelo dono do projeto
-- calabresa.jpg — https://commons.wikimedia.org/wiki/File:Linguiça_calabresa,_São_Paulo_(3243_12).jpg — Wikimedia Commons (autor/licença na página do arquivo)
-- queijo-coalho.jpg — https://commons.wikimedia.org/wiki/File:Queijo_coalho.jpg — Wikimedia Commons (autor/licença na página do arquivo)
+- calabresa.jpg — foto enviada pelo dono do projeto
+- queijo-coalho.jpg — foto enviada pelo dono do projeto
