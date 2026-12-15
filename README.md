@@ -9,11 +9,12 @@ comanda-bar/
 ├── supabase/schema.sql     ← banco inteiro (tabelas, segurança, regras, relatórios)
 ├── supabase/seed_demo.sql  ← dados de demonstração (opcional)
 ├── supabase/atualizacao_v2.sql ← rode se já tinha o banco antigo
+├── supabase/atualizacao_v3.sql ← geladeira fora da tela do bar + sem cancelar depois de pronto
 ├── supabase/fotos_produtos.sql ← liga as fotos de web/img/produtos aos produtos
 └── web/                    ← site (sobe na Vercel)
     ├── index.html          login (layout do Figma), botão Demo, criar bar / entrar com código
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
-    ├── bar.html            tela do bar: cards lado a lado, do mais antigo ao mais novo (bartender e admin)
+    ├── bar.html            tela do bar: cards lado a lado, do mais antigo ao mais novo; histórico no relógio (bartender e admin)
     ├── historico.html      todas as comandas (mesa e balcão), com detalhes
     ├── admin.html          cardápio, ficha técnica, estoque, mesas, equipe
     ├── relatorios.html     faturamento, CMV, lucro, top produtos, pagamentos, garçons
@@ -54,6 +55,11 @@ Testar local: `cd web && python -m http.server 8080` → abra http://localhost:8
 
 Rode `supabase/atualizacao_v2.sql` no SQL Editor (uma vez). Ele adiciona:
 custo do produto (você informa), foto do produto e o histórico de comandas.
+
+Depois rode `supabase/atualizacao_v3.sql` (uma vez). Ele adiciona:
+- **Geladeira**: produto marcado como "de geladeira" (Gestão → Cardápio → editar) não vai para a tela do bar.
+  O garçom pega. Pedido só com geladeira já nasce "Entregue".
+- Pedido **pronto ou entregue** não pode mais ser cancelado (o X some). Só o admin ainda consegue.
 
 ## Dados de demonstração (opcional)
 

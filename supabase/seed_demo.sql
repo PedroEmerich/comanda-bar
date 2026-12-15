@@ -218,6 +218,11 @@ begin
                ('Espeto de queijo coalho', 2.80)) as v(nome, custo)
   where pr.bar_id = v_bar and pr.nome = v.nome;
 
+  -- geladeira: garçom pega, não vai pra tela do bar
+  update produtos set vai_pro_bar = false
+  where bar_id = v_bar and nome in ('Heineken long neck', 'Stella Artois long neck', 'Original 600ml', 'Balde 5 Heineken',
+                                    'Refrigerante lata', 'Água mineral', 'Água com gás', 'Red Bull');
+
   -- fotos ilustrativas dos produtos
   update produtos pr set foto_url = v.url
   from (values
@@ -401,6 +406,12 @@ begin
       end loop;
     end loop;
   end loop;
+
+  -- pedido só com geladeira não espera o bar
+  update pedidos p set status = 'entregue'
+  where p.bar_id = v_bar and p.status in ('novo', 'preparando')
+    and not exists (select 1 from itens_pedido i join produtos pr on pr.id = i.produto_id
+                    where i.pedido_id = p.id and pr.vai_pro_bar);
 
   -- numeração do pedido por dia (#1, #2...) como o sistema faz
   update pedidos p set numero = x.n

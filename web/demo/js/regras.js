@@ -51,6 +51,8 @@ function criarPedido(uid, comandaId, itens, observacao) {
         item_pedido_id: it.id, usuario_id: uid, observacao: `Pedido #${numero}` });
     }
   }
+  // só geladeira: o garçom mesmo pega, o pedido nem passa pelo bar
+  if (!linhas.some((l) => l.prod.vai_pro_bar !== false)) mudar('pedidos', ped, { status: 'entregue' });
   return ped.id;
 }
 
@@ -246,7 +248,9 @@ export const RPC = {
     const it = T.itens_pedido.find((i) => i.id === p_item_id);
     if (!it) falha('Item não encontrado');
     if (T.comandas.find((c) => c.id === it.comanda_id)?.status !== 'aberta') falha('Comanda já fechada');
-    if (eu.papel === 'garcom' && T.pedidos.find((p) => p.id === it.pedido_id)?.status !== 'novo') {
+    const st = T.pedidos.find((p) => p.id === it.pedido_id)?.status;
+    if (eu.papel !== 'admin' && ['pronto', 'entregue'].includes(st)) falha('Pedido já saiu do bar. Não dá mais para cancelar.');
+    if (eu.papel === 'garcom' && st !== 'novo') {
       falha('Pedido já em preparo. Peça ao caixa/admin para cancelar.');
     }
     estornarItem(eu.id, it, p_motivo);
@@ -258,6 +262,7 @@ export const RPC = {
     const T = tabelas();
     const p = T.pedidos.find((x) => x.id === p_pedido_id);
     if (!p) falha('Pedido não encontrado');
+    if (eu.papel !== 'admin' && ['pronto', 'entregue'].includes(p.status)) falha('Pedido já saiu do bar. Não dá mais para cancelar.');
     if (eu.papel === 'garcom' && p.status !== 'novo') falha('Pedido já em preparo. Peça ao caixa/admin para cancelar.');
     T.itens_pedido.filter((i) => i.pedido_id === p.id && !i.cancelado).forEach((i) => estornarItem(eu.id, i, p_motivo));
     mudar('pedidos', p, { status: 'cancelado', atualizado_em: agora() });
@@ -362,7 +367,7 @@ export function simularPedido() {
   const produtos = T.produtos.filter((p) => p.ativo);
   const itens = new Map();
   for (let n = 1 + Math.floor(Math.random() * 3); n > 0; n--) {
-    const p = sorteia(produtos);
+    const p = sorteia(itens.size ? produtos : produtos.filter((x) => x.vai_pro_bar !== false)); // 1º item sempre é do bar
     const cat = T.categorias.find((c) => c.id === p.categoria_id)?.nome;
     itens.set(p.id, { produto_id: p.id, quantidade: (itens.get(p.id)?.quantidade || 0) + (Math.random() < 0.3 ? 2 : 1),
       observacao: Math.random() < 0.2 ? obsPara(cat, p.nome, Math.random) : null });

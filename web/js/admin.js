@@ -32,6 +32,7 @@ const rodapeSalvar = (txt = 'Salvar') => `<button data-fechar>Cancelar</button><
 // =====================================================================
 // CARDÁPIO
 // =====================================================================
+let temColBar = true;
 async function abaCardapio() {
   const [cats, prods, fichas, insumos] = await Promise.all([
     q(sb.from('categorias').select('*').order('ordem').order('nome')),
@@ -40,6 +41,7 @@ async function abaCardapio() {
     q(sb.from('insumos').select('id,nome,unidade,custo_unitario')),
   ]);
   prods.sort(ordemProduto);
+  temColBar = !prods.length || prods.some((p) => 'vai_pro_bar' in p); // banco já rodou a atualização v3?
   const nomeCat = (id) => cats.find((c) => c.id === id)?.nome || '—';
   const temCusto = (p) => p.custo !== null && p.custo !== undefined;
   const margemDe = (p) => (p.preco > 0 ? ((p.preco - Number(p.custo)) / p.preco) * 100 : 0);
@@ -157,6 +159,8 @@ function formProduto(p, cats) {
         <div class="hint">Cole o endereço de uma foto do produto (botão direito na imagem → copiar endereço).</div></div>
       <div class="foto-preview" id="p-prev"></div>
       <div class="field"><label>Descrição (opcional)</label><input id="p-desc" value="${esc(p?.descricao || '')}" placeholder="Aparece no cardápio do garçom"></div>
+      ${temColBar ? `<label class="check"><input type="checkbox" id="p-gel" ${p?.vai_pro_bar === false ? 'checked' : ''}>
+        <span>É de geladeira (long neck, lata, água)<div class="hint" style="margin:0">O garçom pega. Não vai para a tela do bar.</div></span></label>` : ''}
       ${p ? `<label class="check"><input type="checkbox" id="p-ativo" ${p.ativo ? 'checked' : ''}> Ativo no cardápio</label>`
         : `<label class="check"><input type="checkbox" id="p-revenda">
           <span>É revenda (cerveja, refri, água)<div class="hint" style="margin:0">Cria insumo igual e baixa 1 un por venda.</div></span></label>`}`,
@@ -185,6 +189,7 @@ function formProduto(p, cats) {
         custo: $('#p-custo', el).value === '' ? null : Number($('#p-custo', el).value),
         foto_url: $('#p-foto', el).value.trim() || null,
       };
+      if (temColBar) dados.vai_pro_bar = !$('#p-gel', el).checked;
       if (!dados.nome || !(dados.preco >= 0) || $('#p-preco', el).value === '') return toast('Preencha nome e preço', 'erro');
       if (p) {
         dados.ativo = $('#p-ativo', el).checked;
