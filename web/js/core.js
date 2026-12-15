@@ -287,3 +287,17 @@ function montarSolo(perfil, bar) {
 if ('serviceWorker' in navigator) {
   try { navigator.serviceWorker.register(new URL('../sw.js', import.meta.url)).catch(() => {}); } catch { /* navegador restrito */ }
 }
+
+// ---------- ordem dos produtos: menor volume (ml) primeiro, depois nome ----------
+// Lê "300ml", "330 ml", "1L", "1,5 litro" no nome ou na descrição. Sem volume vai pro fim.
+export function volumeMl(p) {
+  const txt = `${p?.nome || ''} ${p?.descricao || ''}`.toLowerCase();
+  const ml = txt.match(/(\d+(?:[.,]\d+)?)\s*ml\b/);
+  if (ml) return parseFloat(ml[1].replace(',', '.'));
+  const l = txt.match(/(\d+(?:[.,]\d+)?)\s*(?:l|litros?)\b/);
+  if (l) return parseFloat(l[1].replace(',', '.')) * 1000;
+  return Infinity;
+}
+export function ordemProduto(a, b) {
+  return volumeMl(a) - volumeMl(b) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR');
+}

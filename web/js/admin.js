@@ -1,4 +1,4 @@
-import {
+import { ordemProduto,
   sb, $, $$, esc, brl, num, toast, rpc, q, modal, dlg, confirmar, exigirLogin, ico, vazio, carregando, iniciais, NOMES_PAPEL, foto,
 } from './core.js';
 
@@ -39,6 +39,7 @@ async function abaCardapio() {
     q(sb.from('ficha_tecnica').select('*')),
     q(sb.from('insumos').select('id,nome,unidade,custo_unitario')),
   ]);
+  prods.sort(ordemProduto);
   const nomeCat = (id) => cats.find((c) => c.id === id)?.nome || '—';
   const temCusto = (p) => p.custo !== null && p.custo !== undefined;
   const margemDe = (p) => (p.preco > 0 ? ((p.preco - Number(p.custo)) / p.preco) * 100 : 0);

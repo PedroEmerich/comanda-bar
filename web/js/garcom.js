@@ -1,4 +1,4 @@
-import {
+import { ordemProduto,
   sb, $, $$, esc, brl, toast, rpc, q, modal, dlg, confirmar, exigirLogin, ativarSom, bip, minutosDesde,
   ico, vazio, NOMES_STATUS, foto,
 } from './core.js';
@@ -32,7 +32,7 @@ async function carregarBase() {
     q(sb.from('produtos').select('id,nome,preco,descricao,foto_url,categoria_id,categorias(nome,ordem)').eq('ativo', true).order('nome')),
   ]);
   st.mesas = mesas;
-  st.produtos = produtos;
+  st.produtos = produtos.sort(ordemProduto);
 }
 
 async function carregarAbertas() {
