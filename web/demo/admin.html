@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Modo demonstração: cópia de ../admin.html (mudou lá? mude aqui também).
+       O importmap troca o Supabase por dados fictícios guardados no navegador. -->
+  <script type="importmap">
+    { "imports": { "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm": "./js/supabase-mock.js" } }
+  </script>
+  <title>Gestão · Demonstração</title>
+  <meta name="theme-color" content="#0b1f3f">
+  <link rel="icon" href="../icon.svg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <main>
+    <div class="page-head">
+      <div class="titles"><div class="eyebrow">Administração</div><h1>Gestão do bar</h1>
+        <p>Cardápio, estoque, mesas, equipe e configurações.</p></div>
+    </div>
+    <div class="tabs-scroll">
+      <div class="tabs" id="abas">
+        <button data-aba="cardapio" class="ativo">Cardápio</button>
+        <button data-aba="estoque">Estoque</button>
+        <button data-aba="mesas">Mesas</button>
+        <button data-aba="equipe">Equipe</button>
+        <button data-aba="config">Configurações</button>
+      </div>
+    </div>
+    <div id="conteudo"><div class="loading"><span class="spinner"></span>Carregando...</div></div>
+  </main>
+  <script type="module" src="js/demo.js"></script>
+  <script type="module" src="../js/admin.js"></script>
+</body>
+</html>
