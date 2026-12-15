@@ -13,53 +13,73 @@
   </script>
   <title>Demonstração · Comanda Digital</title>
   <meta name="description" content="Teste a Comanda Digital sem cadastro: um bar fictício com cardápio, estoque, tela do bar em cards e relatórios.">
-  <meta name="theme-color" content="#0b1f3f">
+  <meta name="theme-color" content="#13243f">
   <link rel="icon" href="../icon.svg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="demo.css">
 </head>
 <body>
-  <div class="auth">
-    <aside class="auth-hero">
-      <div class="brand">
-        <div class="brand-logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg></div>
-        <div class="brand-txt"><b>Comanda Digital</b><span>Demonstração</span></div>
+  <!-- Entrada do demo: mesmo layout do login (Figma "02 · Login da equipe") -->
+  <div class="acesso">
+    <aside class="acesso-hero">
+      <div class="acesso-marca">
+        <span class="selo">BAR  /  01</span>
+        <p>ENTRE COPOS  /  DEMONSTRAÇÃO</p>
       </div>
-      <div>
-        <h1>Teste o app.<br><span>Sem cadastro.</span></h1>
-        <p class="lead">Um bar fictício, o Boteco da Esquina, com cardápio, estoque e 30 dias de vendas. Use à vontade: nada aqui vai para o servidor.</p>
+      <div class="acesso-boas">
+        <div class="aneis" aria-hidden="true">
+          <img src="../img/login/anel-01.svg" width="455" height="455" alt="">
+          <img src="../img/login/anel-02.svg" width="435" height="435" alt="">
+          <img src="../img/login/anel-03.svg" width="415" height="415" alt="">
+          <img src="../img/login/anel-04.svg" width="395" height="395" alt="">
+          <img src="../img/login/anel-05.svg" width="375" height="375" alt="">
+          <img src="../img/login/anel-06.svg" width="355" height="355" alt="">
+          <img src="../img/login/anel-07.svg" width="335" height="335" alt="">
+          <img src="../img/login/anel-08.svg" width="315" height="315" alt="">
+          <img src="../img/login/anel-09.svg" width="295" height="295" alt="">
+          <img src="../img/login/anel-10.svg" width="275" height="275" alt="">
+          <img src="../img/login/anel-11.svg" width="255" height="255" alt="">
+          <img src="../img/login/anel-12.svg" width="235" height="235" alt="">
+          <img src="../img/login/anel-13.svg" width="215" height="215" alt="">
+          <img src="../img/login/anel-14.svg" width="195" height="195" alt="">
+          <img src="../img/login/anel-15.svg" width="175" height="175" alt="">
+          <img src="../img/login/anel-16.svg" width="155" height="155" alt="">
+          <img src="../img/login/anel-17.svg" width="135" height="135" alt="">
+        </div>
+        <h1>O bar<br>por dentro.</h1>
+        <p>Teste sem cadastro, com dados fictícios.</p>
       </div>
-      <div class="passos-demo">
-        <div><span class="n">1</span><span><b>Lance um pedido como garçom</b><p>Abra uma mesa, escolha os itens e envie para o bar.</p></span></div>
-        <div><span class="n">2</span><span><b>Veja o pedido chegar no bar</b><p>Cada pedido vira um card, com foto, tempo de espera e alerta de atraso.</p></span></div>
-        <div><span class="n">3</span><span><b>Feche a conta e veja o resultado</b><p>Como dono: faturamento, lucro, estoque e histórico.</p></span></div>
+      <div class="acesso-areas">
+        <p>01 BAR     02 GARÇOM     03 CAIXA     04 GERÊNCIA</p>
       </div>
     </aside>
 
-    <div class="auth-form">
-      <div class="auth-box">
-        <div class="auth-brand-mobile">
-          <div class="brand" style="padding:0">
-            <div class="brand-logo"><svg class="i" viewBox="0 0 24 24"><path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/></svg></div>
-            <div class="brand-txt"><b>Comanda Digital</b><span>Demonstração</span></div>
+    <main class="acesso-painel">
+      <header class="acesso-topo">
+        <b>ENTRE COPOS</b>
+        <span class="selo claro">DEMONSTRAÇÃO</span>
+      </header>
+
+      <div class="acesso-box">
+        <section>
+          <div class="acesso-intro">
+            <h2>Escolha um perfil</h2>
+            <p>Toque e entre direto, sem digitar. Cada pessoa da equipe vê o app de um jeito.</p>
           </div>
-        </div>
-
-        <h2>Escolha um perfil</h2>
-        <p class="muted">Cada pessoa da equipe vê o app de um jeito.</p>
-        <div class="perfis" id="perfis"><div class="loading"><span class="spinner"></span>Preparando o bar...</div></div>
-
-        <div class="dica-demo">
-          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-          <span>Dica: abra a <a href="bar.html?perfil=diego" target="_blank" rel="noopener">tela do bar em outra aba</a>
-            e lance pedidos como garçom aqui. Os cards chegam na hora, com som.</span>
-        </div>
-        <div class="rodape-demo">
-          <span>Dados fictícios, salvos só neste navegador. Fotos: <a href="../img/produtos/CREDITOS.md">Wikimedia Commons</a>.</span>
-          <button class="small ghost" id="recomecar">Recomeçar dados</button>
-        </div>
+          <div class="perfis" id="perfis"><div class="loading"><span class="spinner"></span>Preparando o bar...</div></div>
+          <div class="dica-demo">
+            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            <span>Dica: abra a <a href="bar.html?perfil=diego" target="_blank" rel="noopener">tela do bar em outra aba</a>
+              e lance pedidos como garçom aqui. Os cards chegam na hora, com som.</span>
+          </div>
+        </section>
       </div>
-    </div>
+
+      <footer class="acesso-rodape">
+        <span>Dados fictícios, salvos só neste navegador. Fotos: <a href="../img/produtos/CREDITOS.md">Wikimedia Commons</a>.</span>
+        <button type="button" class="btn-demo voltar" id="recomecar">Recomeçar dados</button>
+      </footer>
+    </main>
   </div>
   <script type="module" src="js/inicio.js"></script>
 </body>

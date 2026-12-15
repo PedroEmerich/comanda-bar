@@ -11,7 +11,7 @@ comanda-bar/
 ├── supabase/atualizacao_v2.sql ← rode se já tinha o banco antigo
 ├── supabase/fotos_produtos.sql ← liga as fotos de web/img/produtos aos produtos
 └── web/                    ← site (sobe na Vercel)
-    ├── index.html          login / criar bar / entrar com código
+    ├── index.html          login (layout do Figma), botão Demo, criar bar / entrar com código
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
     ├── bar.html            tela do bar: cards lado a lado, do mais antigo ao mais novo (bartender e admin)
     ├── historico.html      todas as comandas (mesa e balcão), com detalhes
@@ -60,7 +60,12 @@ custo do produto (você informa), foto do produto e o histórico de comandas.
 Para ver o app cheio de dados (30 dias de vendas, estoque, equipe, pedidos na tela do bar):
 
 1. Supabase → **SQL Editor → New query** → cole `supabase/seed_demo.sql` → **Run**.
-2. Entre no site com um destes logins (senha `demo1234`):
+2. Na tela de login, toque em **Demo** (embaixo, à direita) e escolha um perfil: entra direto, sem digitar.
+   O botão volta para **E-mail e senha**, e o login lembra qual dos dois você usou por último
+   (o link `seu-site.vercel.app/#demo` já abre no modo Demo).
+   Quando o bar for usar o app de verdade, desligue o botão em `web/js/config.js` (`LOGIN_DEMO = false`).
+
+   Ou entre digitando um destes logins (senha `demo1234`):
 
 | E-mail | Função |
 |---|---|
