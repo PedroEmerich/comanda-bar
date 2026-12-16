@@ -135,6 +135,7 @@ class Consulta {
   }
   order(c, { ascending = true } = {}) { this.ordens.push([c, ascending]); return this; }
   limit(n) { this.limite = n; return this; }
+  range(de, ate) { this.pulo = de; this.limite = ate - de + 1; return this; }
   single() { this.um = 'single'; return this; }
   maybeSingle() { this.um = 'maybe'; return this; }
 
@@ -151,7 +152,8 @@ class Consulta {
         return 0;
       });
     }
-    return this.limite != null ? l.slice(0, this.limite) : l;
+    const de = this.pulo || 0;
+    return this.limite != null ? l.slice(de, de + this.limite) : l.slice(de);
   }
 
   resposta(linhas, T) {

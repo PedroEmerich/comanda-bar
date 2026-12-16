@@ -437,7 +437,7 @@ begin
 
   -- deixa 3 itens abaixo do mínimo (contagem)
   insert into movimentos_estoque (bar_id, insumo_id, tipo, quantidade, observacao, usuario_id, criado_em)
-  select v_bar, i.id, 'ajuste', round(i.estoque_minimo * 0.5) - i.quantidade, 'Contagem semanal', v_admin, now() - interval '1 day'
+  select v_bar, i.id, 'ajuste', round(i.estoque_minimo * case when i.nome = 'Água tônica Schweppes' then 0.25 else 0.5 end) - i.quantidade, 'Contagem semanal', v_admin, now() - interval '1 day'
   from insumos i where i.bar_id = v_bar and i.nome in ('Água tônica Schweppes', 'Hortelã', 'Red Bull 250ml');
 
   raise notice 'Demo criado: bar %, % comandas, % itens',

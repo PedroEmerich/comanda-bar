@@ -1,10 +1,10 @@
 // Service worker simples: guarda as telas para abrir rápido.
 // Dados (Supabase) sempre vêm da rede.
-const CACHE = 'comanda-v11';
+const CACHE = 'comanda-v12';
 const ARQUIVOS = [
-  'index.html', 'garcom.html', 'bar.html', 'admin.html', 'relatorios.html', 'historico.html',
+  'index.html', 'garcom.html', 'bar.html', 'admin.html', 'relatorios.html', 'historico.html', 'painel.html',
   'css/style.css', 'js/core.js', 'js/config.js', 'js/login.js', 'js/garcom.js',
-  'js/bar.js', 'js/admin.js', 'js/relatorios.js', 'js/historico.js', 'icon.svg', 'manifest.json',
+  'js/bar.js', 'js/admin.js', 'js/relatorios.js', 'js/historico.js', 'js/painel.js', 'icon.svg', 'manifest.json',
 ];
 
 self.addEventListener('install', (e) => {

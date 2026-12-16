@@ -1,5 +1,5 @@
 // Gera os dados de demonstração: mesma receita do supabase/seed_demo.sql.
-// Bar "Boteco da Esquina", equipe, cardápio com fotos, estoque, 30 dias de vendas
+// Bar "Boteco da Esquina", equipe, cardápio com fotos, estoque, 62 dias de vendas (dá para comparar com o mês anterior)
 // e, agora, mesas ocupadas com pedidos esperando na tela do bar.
 import { MIN, H, D, diaBR, meiaNoiteBR, r2, r4, aplicarMovimento } from './util.js';
 
@@ -129,9 +129,9 @@ export function gerarDados(agora = Date.now()) {
     aplicarMovimento(ins, m);
   };
 
-  T.bares.push({ id: BAR, nome: 'Boteco da Esquina', codigo_convite: 'BTQ4K9', taxa_servico: 10, criado_em: iso(agora - 45 * D) });
+  T.bares.push({ id: BAR, nome: 'Boteco da Esquina', codigo_convite: 'BTQ4K9', taxa_servico: 10, criado_em: iso(agora - 85 * D) });
   for (const [pid, nome, papel] of EQUIPE) {
-    T.perfis.push({ id: pid, bar_id: BAR, nome, papel, ativo: true, criado_em: iso(agora - 40 * D) });
+    T.perfis.push({ id: pid, bar_id: BAR, nome, papel, ativo: true, criado_em: iso(agora - 80 * D) });
   }
 
   for (let n = 1; n <= 18; n++) {
@@ -146,18 +146,20 @@ export function gerarDados(agora = Date.now()) {
   const insumo = {};
   for (const [nome, unidade, minimo, custo, compra] of INSUMOS) {
     const ins = { id: id('in'), bar_id: BAR, nome, unidade, quantidade: 0, estoque_minimo: minimo,
-      custo_unitario: 0, ativo: true, criado_em: iso(agora - 40 * D) };
+      custo_unitario: 0, ativo: true, criado_em: iso(agora - 80 * D) };
     T.insumos.push(ins);
     insumo[nome] = ins;
     mover(ins, 'entrada', compra, { custo_unitario: custo, observacao: 'Compra inicial · Atacadão',
-      usuario_id: ADMIN, criado_em: iso(agora - 32 * D) });
+      usuario_id: ADMIN, criado_em: iso(agora - 72 * D) });
+    mover(ins, 'entrada', compra, { custo_unitario: custo, observacao: 'Compra do mês · Atacadão',
+      usuario_id: ADMIN, criado_em: iso(agora - 36 * D) });
   }
 
   // ---------- cardápio + ficha técnica ----------
   const fichaDe = {}, catDe = {};
   for (const [cat, nome, descricao, preco, custo, , arq, ficha] of PRODUTOS) {
     const p = { id: id('pr'), bar_id: BAR, categoria_id: catId(cat), nome, descricao, preco, custo,
-      foto_url: foto(arq), ativo: true, vai_pro_bar: !GELADEIRA.includes(nome), criado_em: iso(agora - 40 * D) };
+      foto_url: foto(arq), ativo: true, vai_pro_bar: !GELADEIRA.includes(nome), criado_em: iso(agora - 80 * D) };
     T.produtos.push(p);
     catDe[p.id] = cat;
     fichaDe[p.id] = Object.entries(ficha).map(([ins, q]) => ({ insumo: insumo[ins], q }));
@@ -165,7 +167,7 @@ export function gerarDados(agora = Date.now()) {
   }
   // produto fora de linha (sai do cardápio, aparece na gestão)
   T.produtos.push({ id: id('pr'), bar_id: BAR, categoria_id: catId('Drinks'), nome: 'Negroni', descricao: 'Fora de linha',
-    preco: 38, custo: null, foto_url: foto('negroni'), ativo: false, vai_pro_bar: true, criado_em: iso(agora - 40 * D) });
+    preco: 38, custo: null, foto_url: foto('negroni'), ativo: false, vai_pro_bar: true, criado_em: iso(agora - 80 * D) });
 
   // sorteio ponderado: mais vendido sai mais
   const pesos = PRODUTOS.map(([, nome, , , , peso]) => ({ p: T.produtos.find((x) => x.nome === nome), peso }))
@@ -213,7 +215,7 @@ export function gerarDados(agora = Date.now()) {
   };
 
   const hoje = diaBR(agora);
-  for (let k = 30; k >= 0; k--) {
+  for (let k = 62; k >= 0; k--) {
     const dia = diaBR(meiaNoiteBR(hoje) - k * D + 12 * H);
     const dow = new Date(`${dia}T12:00:00Z`).getUTCDay();
     let nComandas = Math.round(COMANDAS_POR_DIA[dow] * (0.8 + r() * 0.4));
@@ -344,7 +346,8 @@ export function gerarDados(agora = Date.now()) {
   }
   for (const nome of EM_FALTA) {
     const ins = insumo[nome];
-    mover(ins, 'ajuste', Math.round(ins.estoque_minimo * 0.5) - ins.quantidade,
+    // água tônica bem no fim (aviso urgente); as outras na metade do mínimo
+    mover(ins, 'ajuste', Math.round(ins.estoque_minimo * (nome === 'Água tônica Schweppes' ? 0.25 : 0.5)) - ins.quantidade,
       { observacao: 'Contagem semanal', usuario_id: ADMIN, criado_em: iso(agora - 1 * D) });
   }
 

@@ -63,6 +63,7 @@ const ICONES = {
   logo: '<path d="M8 22h8"/><path d="M12 11v11"/><path d="m19 3-7 8-7-8Z"/>',
   comandas: '<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
   bar: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  painel: '<rect width="7" height="9" x="3" y="3" rx="1.5"/><rect width="7" height="5" x="14" y="3" rx="1.5"/><rect width="7" height="9" x="14" y="12" rx="1.5"/><rect width="7" height="5" x="3" y="16" rx="1.5"/>',
   gestao: '<path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/>',
   relatorios: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
   sair: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
@@ -193,13 +194,14 @@ export function bip(vezes = 2) {
 
 // ---------- sessão / permissão ----------
 export const PAGINA_DO_PAPEL = {
-  admin: 'garcom.html',
+  admin: 'painel.html',
   garcom: 'garcom.html',
   caixa: 'garcom.html',
   bar: 'bar.html',
 };
 
 const MENU = [
+  { href: 'painel.html', txt: 'Painel', icone: 'painel', papeis: ['admin'] },
   { href: 'garcom.html', txt: 'Comandas', icone: 'comandas', papeis: ['admin', 'garcom', 'caixa'] },
   { href: 'bar.html', txt: 'Tela do bar', icone: 'bar', papeis: ['admin'] },
   { href: 'historico.html', txt: 'Histórico', icone: 'history', papeis: ['admin', 'garcom', 'caixa'] },

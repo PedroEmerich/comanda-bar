@@ -3,7 +3,7 @@ import { tabelas, entrarComo, usuarioAtual, recomecar } from './supabase-mock.js
 
 const PERFIS = [
   // id, papel mostrado, página, o que vê
-  ['rafael', 'Dono', 'garcom.html', 'Vê tudo: comandas, tela do bar, gestão, estoque e relatórios.'],
+  ['rafael', 'Dono', 'painel.html', 'Abre no painel: ao vivo, mês, lucro e avisos. Vê tudo.'],
   ['ana', 'Garçom', 'garcom.html', 'Abre mesa, lança pedido e fecha a conta.'],
   ['diego', 'Bartender', 'bar.html', 'Tela do bar: cada pedido chega como um card.'],
   ['elisa', 'Caixa', 'garcom.html', 'Como o garçom, e também cancela item em preparo.'],

@@ -6,7 +6,7 @@ import { diaBR } from './util.js';
 const CHAVE = 'comanda-demo:dados';
 const CHAVE_REV = 'comanda-demo:rev';
 const CHAVE_USUARIO = 'comanda-demo:usuario';
-const VERSAO = 2; // subiu: produto ganhou vai_pro_bar (geladeira)
+const VERSAO = 3; // subiu: 62 dias de vendas (painel compara com o mês anterior)
 const PARADO = 3 * 3600e3; // 3h sem uso: gera dados novos (pedidos "de agora" no bar)
 
 // localStorage pode não existir (navegador restrito): aí tudo fica só na memória

@@ -17,6 +17,7 @@ comanda-bar/
     ├── bar.html            tela do bar: cards lado a lado, do mais antigo ao mais novo; histórico no relógio (bartender e admin)
     ├── historico.html      todas as comandas (mesa e balcão), com detalhes
     ├── admin.html          cardápio, ficha técnica, estoque, mesas, equipe
+    ├── painel.html         painel do dono (abre no login): ao vivo, mês x anterior, custo/lucro, avisos, reposição
     ├── relatorios.html     faturamento, CMV, lucro, top produtos, pagamentos, garçons
     ├── demo/               demonstração sem cadastro e sem Supabase (veja abaixo)
     └── js/config.js        ← COLOCAR URL E CHAVE DO SUPABASE AQUI
@@ -113,7 +114,7 @@ Mudou o HTML de uma tela (ex: `garcom.html`)? Copie a mudança para `demo/garcom
    - **Garçom** → abre comanda, lança pedido, fecha conta
    - **Bartender** → só a tela do bar
    - **Caixa** → igual garçom, mas pode cancelar item já em preparo
-   - **Admin** → tudo
+   - **Admin** → tudo; entra pelo **Painel** (ao vivo, números do mês, avisos e o que repor)
 5. No tablet do balcão: login com usuário *Bartender* → **Ativar som** → adicione à tela inicial.
 
 ## Regras de negócio (no banco, não dá pra burlar pelo navegador)

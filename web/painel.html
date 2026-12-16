@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Painel · Comanda Digital</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#13243f">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="painel" class="painel">
+    <div class="page-head">
+      <div class="titles"><div class="eyebrow">Gestão&nbsp;&nbsp;/&nbsp;&nbsp;Painel</div><h1 class="painel-h1">Visão gerencial</h1>
+        <p id="periodo-nome">Faturamento, lucro, custo e alertas em um só lugar.</p></div>
+      <div class="actions">
+        <div class="tabs">
+          <button data-p="mes">Este mês</button>
+          <button data-p="30">30 dias</button>
+          <button data-p="passado">Mês passado</button>
+        </div>
+        <a class="btn-ouro" href="relatorios.html">Relatórios completos</a>
+      </div>
+    </div>
+
+    <section id="vivo" class="vivo" aria-live="polite"><div class="loading"><span class="spinner"></span>Carregando...</div></section>
+
+    <section id="kpis" class="pks"></section>
+
+    <div class="painel-2">
+      <section class="pcard-b">
+        <div class="pb-head"><h2>Faturamento por dia</h2>
+          <div class="legenda"><span><i class="pc-custo"></i>Custo</span><span><i class="pc-lucro"></i>Lucro</span><span class="subtle">= vendas</span></div></div>
+        <div id="grafico-dia"></div>
+      </section>
+      <section class="pcard-b">
+        <div class="pb-head"><h2>Avisos</h2><span id="avisos-cont"></span></div>
+        <div id="avisos" class="avisos"></div>
+      </section>
+    </div>
+
+    <div class="painel-3">
+      <section class="pcard-b">
+        <div class="pb-head"><h2>Vendas por categoria</h2><span class="sit neutro">R$</span></div>
+        <div id="categorias"></div>
+      </section>
+      <section class="pcard-b">
+        <div class="pb-head"><h2>Produtos</h2><span class="subtle">custo × lucro</span></div>
+        <div id="produtos"></div>
+      </section>
+      <section class="pcard-b painel-pilha">
+        <div><div class="pb-head"><h2>Dia da semana</h2></div><div id="semana"></div></div>
+        <div><div class="pb-head"><h2>Equipe</h2></div><div id="equipe"></div></div>
+      </section>
+    </div>
+
+    <section class="pcard-b" id="reposicao">
+      <div class="pb-head"><div><h2>Reposição de estoque</h2><p>Pelo saldo, pelo mínimo e pelo ritmo de saída dos últimos 14 dias.</p></div>
+        <div class="row"><a class="btn-claro" href="admin.html#aba=estoque">Registrar entrada</a><a class="btn-claro" href="admin.html#aba=estoque">Ver estoque completo</a></div></div>
+      <div id="estoque-resumo" class="est-resumo"></div>
+      <div id="estoque"></div>
+    </section>
+  </main>
+  <div class="tooltip hidden" id="tip"></div>
+  <script type="module" src="js/painel.js"></script>
+</body>
+</html>
