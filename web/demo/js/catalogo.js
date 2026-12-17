@@ -106,12 +106,8 @@ const FICHA = {
   guarana: { 'Guaraná lata': 1 },
 };
 
-// pronto na geladeira/adega: o garçom pega, não vai pra tela do bar
-const GELADEIRA = new Set(['heineken-600-ml', 'original-600-ml', 'spaten-600-ml', 'stella-600-ml', 'redbull-lata-269ml',
-  'monster-lata-269ml', 'smirnoff-ice-275-ml', 'skol-beats-senses-269-ml', 'heineken-long-neck-330-ml',
-  'heineken-long-sem-alcool-330-ml', 'corona-long-neck-330-ml', 'cousino-macul-merlot', 'viento-del-mar-malbec',
-  'viento-del-mar-sweet-cabernet', 'viento-del-mar-sweet-moscato', 'agua-garrafa', 'agua-garrafa-com-gas', 'coca-cola-lata',
-  'coca-cola-zero-lata', 'fanta-laranja-lata', 'fanta-uva', 'sprite-lata', 'guarana']);
+// Tela do bar: só drinks e doses. O resto (cozinha, geladeira, garrafa, suco, chopp) não passa por ela.
+const DO_BAR = new Set(['Drinks', 'Doses']);
 
 // quanto cada item sai (peso no sorteio das vendas da demo)
 const PESO_CAT = { buteco: 16, mar: 8, drinks: 12, cervejas: 30, 'long-neck': 12, vinhos: 2, 'sem-alcool': 10, sobremesa: 6 };
@@ -144,7 +140,7 @@ for (const c of MARUJO.categorias) {
       if (!it.soDose) {
         const ficha = { [ins]: 1000 };
         PRODUTOS.push({ categoria: 'Garrafas', nome: `${it.nome} (garrafa)`, descricao: it.descricao || 'Garrafa fechada, servida na mesa.',
-          preco: it.preco, custo: custoFicha(ficha), peso: 1.2, foto, ficha, vaiProBar: true, slug: it.id });
+          preco: it.preco, custo: custoFicha(ficha), peso: 1.2, foto, ficha, vaiProBar: false, slug: it.id });
       }
       const ficha = { [ins]: 50 };
       PRODUTOS.push({ categoria: 'Doses', nome: `Dose ${it.nome}`, descricao: `50 ml${it.descricao ? ' · ' + it.descricao : ''}`,
@@ -155,7 +151,7 @@ for (const c of MARUJO.categorias) {
     if (!ficha) throw new Error('Sem ficha técnica: ' + it.id);
     PRODUTOS.push({ categoria: CAT_SISTEMA[c.id], nome: it.nome, descricao: it.descricao || '', preco: it.preco,
       custo: custoFicha(ficha), peso: (PESO[it.id] ?? PESO_CAT[c.id]) * destaque, foto, ficha,
-      vaiProBar: !GELADEIRA.has(it.id), slug: it.id });
+      vaiProBar: DO_BAR.has(CAT_SISTEMA[c.id]), slug: it.id });
   }
 }
 

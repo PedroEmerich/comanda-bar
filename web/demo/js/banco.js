@@ -6,7 +6,7 @@ import { diaBR } from './util.js';
 const CHAVE = 'comanda-demo:dados';
 const CHAVE_REV = 'comanda-demo:rev';
 const CHAVE_USUARIO = 'comanda-demo:usuario';
-const VERSAO = 4; // subiu: cardápio do Marujo no sistema
+const VERSAO = 5; // subiu: tela do bar só com drinks e doses, 9 mesas e 3 balcões abertos
 const PARADO = 3 * 3600e3; // 3h sem uso: gera dados novos (pedidos "de agora" no bar)
 
 // localStorage pode não existir (navegador restrito): aí tudo fica só na memória

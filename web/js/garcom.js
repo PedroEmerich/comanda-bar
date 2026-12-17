@@ -27,6 +27,10 @@ const tempo = (iso) => {
 
 // item de geladeira: o garçom mesmo pega (não vai pra tela do bar)
 const geladeira = (i) => st.produtos.find((p) => p.id === i.produto_id)?.vai_pro_bar === false;
+// etiqueta do item que não passa pelo bar: comida vai pra cozinha, o resto o garçom pega
+const ehComida = (i) => /porç|petisc|sobremesa|comida|lanche|prato|cozinha/i
+  .test(st.produtos.find((p) => p.id === i.produto_id)?.categorias?.nome || '');
+const tagFora = (i) => (geladeira(i) ? ` <span class="tag-gel">${ehComida(i) ? 'Cozinha' : 'Geladeira'}</span>` : '');
 
 // ---------------- dados ----------------
 async function carregarBase() {
@@ -224,7 +228,7 @@ function telaComanda() {
             ${itens.map((i) => `
               <div class="item-linha ${i.cancelado ? 'cancelado' : ''}">
                 <span class="q">${i.quantidade}×</span>
-                <div class="grow"><div class="nome">${esc(i.produto_nome)}${geladeira(i) ? ' <span class="tag-gel">Geladeira</span>' : ''}</div>
+                <div class="grow"><div class="nome">${esc(i.produto_nome)}${tagFora(i)}</div>
                   ${i.observacao ? `<div class="obs">${esc(i.observacao)}</div>` : ''}
                   ${i.cancelado ? `<div class="subtle">Cancelado${i.motivo_cancel ? ': ' + esc(i.motivo_cancel) : ''}</div>` : ''}</div>
                 <span class="preco">${brl(i.quantidade * i.preco_unitario)}</span>
@@ -380,7 +384,8 @@ function modalRevisar() {
         const itens = [...st.carrinho.entries()].map(([produto_id, v]) => ({ produto_id, quantidade: v.qtd, observacao: v.obs }));
         try {
           await rpc('criar_pedido', { p_comanda_id: st.comanda.id, p_itens: itens, p_observacao: $('#obs-geral', el).value });
-          toast('Pedido enviado para o bar', 'ok');
+          const algoDoBar = itens.some((i) => st.produtos.find((p) => p.id === i.produto_id)?.vai_pro_bar !== false);
+          toast(algoDoBar ? 'Pedido enviado para o bar' : 'Pedido lançado na comanda', 'ok');
           fechar();
           st.carrinho.clear();
           st.busca = '';

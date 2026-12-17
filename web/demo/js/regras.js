@@ -367,7 +367,7 @@ export function simularPedido() {
   const produtos = T.produtos.filter((p) => p.ativo);
   const itens = new Map();
   for (let n = 1 + Math.floor(Math.random() * 3); n > 0; n--) {
-    const p = sorteia(itens.size ? produtos : produtos.filter((x) => x.vai_pro_bar !== false)); // 1º item sempre é do bar
+    const p = sorteia(produtos.filter((x) => x.vai_pro_bar !== false)); // só o que o bar prepara (drinks e doses)
     const cat = T.categorias.find((c) => c.id === p.categoria_id)?.nome;
     itens.set(p.id, { produto_id: p.id, quantidade: (itens.get(p.id)?.quantidade || 0) + (Math.random() < 0.3 ? 2 : 1),
       observacao: Math.random() < 0.2 ? obsPara(cat, p.nome, Math.random) : null });

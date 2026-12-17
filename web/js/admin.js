@@ -160,7 +160,7 @@ function formProduto(p, cats) {
       <div class="foto-preview" id="p-prev"></div>
       <div class="field"><label>Descrição (opcional)</label><input id="p-desc" value="${esc(p?.descricao || '')}" placeholder="Aparece no cardápio do garçom"></div>
       ${temColBar ? `<label class="check"><input type="checkbox" id="p-gel" ${p?.vai_pro_bar === false ? 'checked' : ''}>
-        <span>É de geladeira (long neck, lata, água)<div class="hint" style="margin:0">O garçom pega. Não vai para a tela do bar.</div></span></label>` : ''}
+        <span>Não vai para a tela do bar<div class="hint" style="margin:0">Geladeira (long neck, lata, água), cozinha ou garrafa. Só drinks e doses passam pelo bar.</div></span></label>` : ''}
       ${p ? `<label class="check"><input type="checkbox" id="p-ativo" ${p.ativo ? 'checked' : ''}> Ativo no cardápio</label>`
         : `<label class="check"><input type="checkbox" id="p-revenda">
           <span>É revenda (cerveja, refri, água)<div class="hint" style="margin:0">Cria insumo igual e baixa 1 un por venda.</div></span></label>`}`,

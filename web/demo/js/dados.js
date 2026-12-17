@@ -154,10 +154,11 @@ export function gerarDados(agora = Date.now()) {
     const dow = new Date(`${dia}T12:00:00Z`).getUTCDay();
     let nComandas = Math.round(COMANDAS_POR_DIA[dow] * (0.8 + r() * 0.4));
     let ini = 0, janela = 0;
-    if (k === 0) { // hoje: só o que cabe entre meia-noite (ou 9h atrás) e 1h30 atrás
-      ini = Math.max(meiaNoiteBR(hoje), agora - 9 * H);
-      janela = agora - 90 * MIN - ini;
-      nComandas = janela > 30 * MIN ? 12 : 0;
+    if (k === 0) { // hoje: o que já fechou desde que a casa abriu (17h); antes disso, as últimas horas
+      const abriu = meiaNoiteBR(hoje) + 17 * H;
+      ini = agora - abriu > 80 * MIN ? abriu : Math.max(meiaNoiteBR(hoje), agora - 9 * H);
+      janela = agora - 60 * MIN - ini;
+      nComandas = janela > 30 * MIN ? Math.max(10, Math.round(nComandas * Math.min(1, janela / (6 * H)))) : 0;
     }
 
     for (let i = 0; i < nComandas; i++) {
@@ -189,8 +190,8 @@ export function gerarDados(agora = Date.now()) {
       }
 
       // fecha a conta
-      const fecha = t + r() * 25 * MIN;
-      const aberta = fecha > agora - 5 * MIN; // conta que ainda não fechou (inclusive de ontem, virando a noite)
+      const fecha = Math.min(t + r() * 25 * MIN, agora - 6 * MIN);
+      const aberta = false; // histórico fecha todo; as contas abertas de agora são montadas abaixo
       itensCom.forEach((it) => baixarItem(it, aberta, garcom));
       if (aberta) {
         for (const it of itensCom.filter((x) => x.cancelado)) { // devolve o estoque do item cancelado
@@ -224,31 +225,56 @@ export function gerarDados(agora = Date.now()) {
     }
   }
 
-  // ---------- agora: mesas ocupadas com pedidos na tela do bar ----------
-  const STATUS_AGORA = ['novo', 'novo', 'novo', 'novo', 'novo', 'novo', 'pronto', 'pronto', 'entregue'];
-  STATUS_AGORA.forEach((status, i) => {
-    const ocupadas = new Set(T.comandas.filter((c) => c.status === 'aberta').map((c) => c.mesa_id));
-    const mesa = pega(mesasAtivas.filter((m) => !ocupadas.has(m.id)));
-    if (!mesa) return; // salão lotado
-    const garcom = GARCONS[(i + 1) % 3];
-    const abre = agora - (15 * MIN + r() * 100 * MIN);
-    const com = novaComanda({ mesa_id: mesa.id, cliente_nome: null, garcom_id: garcom, aberta_em: iso(abre) });
-    for (let j = 0; j < 2; j++) {
-      // pedido antigo já entregue + pedido atual no status da vez (o 1º está atrasado)
-      const t = j === 0 ? abre + 2 * MIN : i === 0 ? agora - 14 * MIN : agora - r() * 9 * MIN;
-      const extra = j === 1 && (i === 1 || i === 4) ? { observacao: i === 1 ? 'Levar tudo junto' : 'Cliente com pressa' } : {};
-      const ped = novoPedido(com, garcom, j === 0 ? 'entregue' : status, t, extra);
-      const n = 1 + Math.floor(r() * 3);
-      const ja = new Set();
-      for (let x = 0; x < n; x++) {
-        let prod = sortearProduto();
-        while (j === 1 && x === 0 && !prod.vai_pro_bar) prod = sortearProduto(); // 1º item sempre é do bar
-        if (ja.has(prod.id)) continue; // mesmo produto duas vezes no pedido: fica uma linha só
-        ja.add(prod.id);
-        const extraIt = r() < 0.2 ? { observacao: obsPara(catDe[prod.id], prod.nome, r) } : {};
-        baixarItem(novoItem(ped, prod, 1 + Math.floor(r() * 2), t, extraIt), true, garcom);
-      }
+  // ---------- agora: salão com metade das mesas ocupadas, 3 comandas de balcão e a tela do bar cheia ----------
+  // Tela do bar: só drinks e doses. Comida e geladeira já foram entregues nos pedidos anteriores.
+  const doGrupo = (cats) => pesos.filter((x) => cats.includes(catDe[x.p.id]));
+  const sortearDe = (cats) => {
+    const lista = doGrupo(cats), tot = lista.reduce((s, x) => s + x.peso, 0);
+    let alvo = r() * tot;
+    for (const x of lista) { alvo -= x.peso; if (alvo <= 0) return x.p; }
+    return lista[lista.length - 1].p;
+  };
+  const BAR_CATS = ['Drinks', 'Doses'];
+  const CONSUMO = ['Porções de Buteco', 'Porções do Mar', 'Cervejas 600ml', 'Long neck e prontos', 'Drinks', 'Doses',
+    'Sucos e refrigerantes', 'Porções de Buteco', 'Cervejas 600ml'];
+  const lancar = (com, garcom, status, t, cats, n, extra = {}) => {
+    const ped = novoPedido(com, garcom, status, t, { atualizado_em: iso(status === 'novo' ? t : Math.min(t + 7 * MIN, agora - MIN)), ...extra });
+    const ja = new Set();
+    for (let x = 0; x < n; x++) {
+      const prod = sortearDe(cats);
+      if (ja.has(prod.id)) continue; // mesmo produto duas vezes no pedido: fica uma linha só
+      ja.add(prod.id);
+      const extraIt = r() < 0.2 ? { observacao: obsPara(catDe[prod.id], prod.nome, r) } : {};
+      baixarItem(novoItem(ped, prod, r() < 0.3 ? 2 : 1, t, extraIt), true, garcom);
     }
+  };
+  // estado do pedido atual de cada conta aberta: 'novo' = card na tela do bar
+  const MESAS_AGORA = ['novo', 'novo', 'novo', 'novo', 'novo', 'novo', 'pronto', 'pronto', null];
+  const livres = [...mesasAtivas];
+  MESAS_AGORA.forEach((status, i) => {
+    const mesa = livres.splice(Math.floor(r() * livres.length), 1)[0];
+    const garcom = GARCONS[i % 3];
+    const abre = agora - (35 * MIN + r() * 110 * MIN);
+    const com = novaComanda({ mesa_id: mesa.id, cliente_nome: null, garcom_id: garcom, aberta_em: iso(abre) });
+    // o que a mesa já consumiu (entregue): petisco, cerveja, drink...
+    let t = abre + 3 * MIN;
+    for (let j = 0, nAnt = 1 + Math.floor(r() * 3); j < nAnt && t < agora - 25 * MIN; j++) {
+      lancar(com, garcom, 'entregue', t, CONSUMO, 2 + Math.floor(r() * 3));
+      t += 15 * MIN + r() * 20 * MIN;
+    }
+    if (!status) return; // mesa só consumindo, nada no bar agora
+    // pedido atual do bar (o 1º está atrasado: mais de 12 min)
+    const quando = status === 'pronto' ? agora - (4 + r() * 6) * MIN : i === 0 ? agora - 14 * MIN : agora - (1 + r() * 8) * MIN;
+    const obs = i === 1 ? { observacao: 'Levar tudo junto' } : i === 4 ? { observacao: 'Cliente com pressa' } : {};
+    lancar(com, garcom, status, quando, BAR_CATS, 1 + Math.floor(r() * 3), obs);
+  });
+  // balcão: comandas no nome do cliente
+  [['Lucas Andrade', 'novo'], ['Fernanda Ribeiro', null], ['Rodrigo Matos', 'novo']].forEach(([cliente, status], i) => {
+    const garcom = GARCONS[(i + 1) % 3];
+    const abre = agora - (25 * MIN + r() * 70 * MIN);
+    const com = novaComanda({ mesa_id: null, cliente_nome: cliente, garcom_id: garcom, aberta_em: iso(abre) });
+    lancar(com, garcom, 'entregue', abre + 2 * MIN, ['Cervejas 600ml', 'Long neck e prontos', 'Doses', 'Porções de Buteco'], 2);
+    if (status) lancar(com, garcom, status, agora - (2 + r() * 7) * MIN, BAR_CATS, 1 + Math.floor(r() * 2));
   });
 
   // número do pedido reinicia todo dia (#1, #2...)

@@ -229,7 +229,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Tábua Contra Filé - Fritas cortesia') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Tábua Contra Filé - Fritas cortesia', 'Tábua de contra filé. Fritas de cortesia. Acompanha cebola, vinagrete, farofa e pão francês.', 82, 32.54, 'img/marujo/tabua-contra-file-fritas-cortesia.jpg', true)
+      values (v_bar, v_cat, 'Tábua Contra Filé - Fritas cortesia', 'Tábua de contra filé. Fritas de cortesia. Acompanha cebola, vinagrete, farofa e pão francês.', 82, 32.54, 'img/marujo/tabua-contra-file-fritas-cortesia.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Contra filé', 400), ('Batata palito congelada', 300), ('Cebola', 1), ('Óleo de soja', 60)) f(nome, q)
@@ -238,7 +238,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Bolinho de Carne seca com Mussarela') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Bolinho de Carne seca com Mussarela', '8 bolinhos de carne seca tamanho família recheados com mussarela. Acompanha maionese artesanal de alho.', 64, 22.94, 'img/marujo/bolinho-de-carne-seca-com-mussarela.jpg', true)
+      values (v_bar, v_cat, 'Bolinho de Carne seca com Mussarela', '8 bolinhos de carne seca tamanho família recheados com mussarela. Acompanha maionese artesanal de alho.', 64, 22.94, 'img/marujo/bolinho-de-carne-seca-com-mussarela.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Bolinho de carne seca (congelado)', 8), ('Óleo de soja', 60)) f(nome, q)
@@ -247,7 +247,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Coxinha do Pirata') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Coxinha do Pirata', 'Coxinha de churrasco muito bem temperada e crocante! É de dar água na boca! 10 unidades, acompanha maionese de alho artesanal.', 52, 16.54, 'img/marujo/coxinha-do-pirata.jpg', true)
+      values (v_bar, v_cat, 'Coxinha do Pirata', 'Coxinha de churrasco muito bem temperada e crocante! É de dar água na boca! 10 unidades, acompanha maionese de alho artesanal.', 52, 16.54, 'img/marujo/coxinha-do-pirata.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Coxinha do Pirata (congelada)', 1), ('Óleo de soja', 60)) f(nome, q)
@@ -256,7 +256,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Mini pastéis') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Mini pastéis', '8 unidades de pastéis tamanho médio (12x12) de carne, queijo e shimeji. Podendo escolher dois sabores na porção. ex: 4 carne / 4 queijo. Acompanha Vinagrete. Opção de dois sabores por porção.', 50, 13.34, 'img/marujo/mini-pasteis.jpg', true)
+      values (v_bar, v_cat, 'Mini pastéis', '8 unidades de pastéis tamanho médio (12x12) de carne, queijo e shimeji. Podendo escolher dois sabores na porção. ex: 4 carne / 4 queijo. Acompanha Vinagrete. Opção de dois sabores por porção.', 50, 13.34, 'img/marujo/mini-pasteis.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Mini pastel (congelado)', 8), ('Óleo de soja', 60)) f(nome, q)
@@ -265,7 +265,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Tábua de calabresa com fritas') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Tábua de calabresa com fritas', 'Tábua de calabresa frita com batata frita. Acompanha vinagrete, torradas e farofa temperada.', 48, 20.54, 'img/marujo/tabua-de-calabresa-com-fritas.jpg', true)
+      values (v_bar, v_cat, 'Tábua de calabresa com fritas', 'Tábua de calabresa frita com batata frita. Acompanha vinagrete, torradas e farofa temperada.', 48, 20.54, 'img/marujo/tabua-de-calabresa-com-fritas.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Calabresa', 400), ('Batata palito congelada', 300), ('Cebola', 1), ('Óleo de soja', 60)) f(nome, q)
@@ -274,7 +274,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Batata frita Mussarela e bacon') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Batata frita Mussarela e bacon', 'Porção de batata frita palito com queijo mussarela derretido e bacon picadinho. Acompanha maionese de alho artesanal.', 42, 19.49, 'img/marujo/batata-frita-mussarela-e-bacon.jpg', true)
+      values (v_bar, v_cat, 'Batata frita Mussarela e bacon', 'Porção de batata frita palito com queijo mussarela derretido e bacon picadinho. Acompanha maionese de alho artesanal.', 42, 19.49, 'img/marujo/batata-frita-mussarela-e-bacon.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Batata palito congelada', 400), ('Mussarela', 150), ('Bacon', 100), ('Óleo de soja', 60)) f(nome, q)
@@ -283,7 +283,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Batata frita tradicional') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Batata frita tradicional', 'Batata frita palito tradicional.', 36, 7.74, 'img/marujo/batata-frita-tradicional.jpg', true)
+      values (v_bar, v_cat, 'Batata frita tradicional', 'Batata frita palito tradicional.', 36, 7.74, 'img/marujo/batata-frita-tradicional.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Batata palito congelada', 400), ('Óleo de soja', 60)) f(nome, q)
@@ -292,7 +292,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Dadinho de tapioca com provolone') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Dadinho de tapioca com provolone', 'Dadinho de tapioca com provolone, crocante por fora e macio por dentro! Acompanha geléia de pimenta. 14 unidades.', 42.9, 16.54, 'img/marujo/dadinho-de-tapioca-com-provolone.jpg', true)
+      values (v_bar, v_cat, 'Dadinho de tapioca com provolone', 'Dadinho de tapioca com provolone, crocante por fora e macio por dentro! Acompanha geléia de pimenta. 14 unidades.', 42.9, 16.54, 'img/marujo/dadinho-de-tapioca-com-provolone.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Dadinho de tapioca (congelado)', 400), ('Óleo de soja', 60)) f(nome, q)
@@ -301,7 +301,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Coxinha - Frango') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Coxinha - Frango', '12 coxinhas de frango empanadas com farinha Panko. Acompanha maionese artesanal de alho.', 42, 11.34, 'img/marujo/coxinha-frango.jpg', true)
+      values (v_bar, v_cat, 'Coxinha - Frango', '12 coxinhas de frango empanadas com farinha Panko. Acompanha maionese artesanal de alho.', 42, 11.34, 'img/marujo/coxinha-frango.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Coxinha de frango (congelada)', 12), ('Óleo de soja', 60)) f(nome, q)
@@ -310,7 +310,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Torresmo') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Torresmo', 'Porção generosa de torresmos crocantes e saborosos! Acompanha limão para deixar tudo ainda melhor!', 40, 16.54, 'img/marujo/torresmo.jpg', true)
+      values (v_bar, v_cat, 'Torresmo', 'Porção generosa de torresmos crocantes e saborosos! Acompanha limão para deixar tudo ainda melhor!', 40, 16.54, 'img/marujo/torresmo.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Torresmo pré-frito', 400), ('Óleo de soja', 60)) f(nome, q)
@@ -319,7 +319,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Mandioca frita') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Mandioca frita', 'Porção de mandioca frita com queijo parmesão ralado. Acompanha maionese de alho.', 38, 8.94, 'img/marujo/mandioca-frita.jpg', true)
+      values (v_bar, v_cat, 'Mandioca frita', 'Porção de mandioca frita com queijo parmesão ralado. Acompanha maionese de alho.', 38, 8.94, 'img/marujo/mandioca-frita.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Mandioca congelada', 500), ('Parmesão ralado', 30), ('Óleo de soja', 60)) f(nome, q)
@@ -328,7 +328,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Marujo Burger') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Marujo Burger', '3 suculentos mini hambúrgueres feitos com carne bovina que desmancham na boca! Um clássico dividido em 3, com burgers de 70g somando 210g de carne, recheando um pão macio, queijo mussarela, alface e tomate. Acompanha Maionese da casa.', 36.9, 12.9, 'img/marujo/marujo-burger.jpg', true)
+      values (v_bar, v_cat, 'Marujo Burger', '3 suculentos mini hambúrgueres feitos com carne bovina que desmancham na boca! Um clássico dividido em 3, com burgers de 70g somando 210g de carne, recheando um pão macio, queijo mussarela, alface e tomate. Acompanha Maionese da casa.', 36.9, 12.9, 'img/marujo/marujo-burger.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Hambúrguer mini', 3), ('Pão mini', 3), ('Mussarela', 60)) f(nome, q)
@@ -337,7 +337,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Escondidinho de carne seca') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Escondidinho de carne seca', 'Escondidinho de carne seca desfiada com massa de mandioca cremosa e catupiry original. Porção de 310g. Apenas porção individual.', 36, 26.1, 'img/marujo/escondidinho-de-carne-seca.jpg', true)
+      values (v_bar, v_cat, 'Escondidinho de carne seca', 'Escondidinho de carne seca desfiada com massa de mandioca cremosa e catupiry original. Porção de 310g. Apenas porção individual.', 36, 26.1, 'img/marujo/escondidinho-de-carne-seca.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Carne seca desfiada', 200), ('Mandioca congelada', 300), ('Mussarela', 100)) f(nome, q)
@@ -346,7 +346,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Escondidinho de frango') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções de Buteco' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Escondidinho de frango', 'Escondidinho de frango desfiado com massa de mandioca cremosa e catupiry original. Porção de 310g. Apenas porção individual.', 36, 14.1, 'img/marujo/escondidinho-de-frango.jpg', true)
+      values (v_bar, v_cat, 'Escondidinho de frango', 'Escondidinho de frango desfiado com massa de mandioca cremosa e catupiry original. Porção de 310g. Apenas porção individual.', 36, 14.1, 'img/marujo/escondidinho-de-frango.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Frango desfiado', 200), ('Mandioca congelada', 300), ('Mussarela', 100)) f(nome, q)
@@ -355,7 +355,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Porção de Tilápia') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções do Mar' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Porção de Tilápia', 'Tilápia empanada, crocante e macia. Acompanha maionese artesanal de alho. Porção de aproximadamente 450g.', 76, 28.22, 'img/marujo/porcao-de-tilapia.jpg', true)
+      values (v_bar, v_cat, 'Porção de Tilápia', 'Tilápia empanada, crocante e macia. Acompanha maionese artesanal de alho. Porção de aproximadamente 450g.', 76, 28.22, 'img/marujo/porcao-de-tilapia.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Tilápia (filé)', 500), ('Óleo de soja', 80)) f(nome, q)
@@ -364,7 +364,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Bolinho de Bacalhau') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções do Mar' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Bolinho de Bacalhau', '12 bolinhos de bacalhau fritos com um toque de limão. Acompanha maionese artesanal de alho.', 75, 26.94, 'img/marujo/bolinho-de-bacalhau.jpg', true)
+      values (v_bar, v_cat, 'Bolinho de Bacalhau', '12 bolinhos de bacalhau fritos com um toque de limão. Acompanha maionese artesanal de alho.', 75, 26.94, 'img/marujo/bolinho-de-bacalhau.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Bolinho de bacalhau (congelado)', 12), ('Óleo de soja', 60)) f(nome, q)
@@ -373,7 +373,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Coxinha de camarão') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Porções do Mar' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Coxinha de camarão', '12 Coxinhas recheadas com camarão e catupiry original, empanadas com farinha Panko. Acompanha maionese artesanal de alho.', 74, 28.14, 'img/marujo/coxinha-de-camarao.jpg', true)
+      values (v_bar, v_cat, 'Coxinha de camarão', '12 Coxinhas recheadas com camarão e catupiry original, empanadas com farinha Panko. Acompanha maionese artesanal de alho.', 74, 28.14, 'img/marujo/coxinha-de-camarao.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Coxinha de camarão (congelada)', 12), ('Óleo de soja', 60)) f(nome, q)
@@ -553,7 +553,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Chopp Heineken 350 ml') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Cervejas 600ml' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Chopp Heineken 350 ml', '', 16.5, 5.25, 'img/marujo/chopp-heineken-350-ml.jpg', true)
+      values (v_bar, v_cat, 'Chopp Heineken 350 ml', '', 16.5, 5.25, 'img/marujo/chopp-heineken-350-ml.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Chopp Heineken (barril)', 0.35)) f(nome, q)
@@ -580,7 +580,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Xeque Mate copão tradicional') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Long neck e prontos' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Xeque Mate copão tradicional', 'Bebida Xeque Mate Lata. Servida com muito gelo, rodelas de limão ou laranja e hortelã.', 22, 7.85, 'img/marujo/xeque-mate-copao-tradicional.jpg', true)
+      values (v_bar, v_cat, 'Xeque Mate copão tradicional', 'Bebida Xeque Mate Lata. Servida com muito gelo, rodelas de limão ou laranja e hortelã.', 22, 7.85, 'img/marujo/xeque-mate-copao-tradicional.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Xeque Mate lata', 1), ('Limão tahiti', 1)) f(nome, q)
@@ -589,7 +589,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Xeque Mate copão sabor') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Long neck e prontos' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Xeque Mate copão sabor', 'Xeque Mate de Maracujá ou Melancia 355 ml, servido com gelo, hortelã e rodela de laranja ou limão.', 24, 8.35, 'img/marujo/xeque-mate-copao-sabor.jpg', true)
+      values (v_bar, v_cat, 'Xeque Mate copão sabor', 'Xeque Mate de Maracujá ou Melancia 355 ml, servido com gelo, hortelã e rodela de laranja ou limão.', 24, 8.35, 'img/marujo/xeque-mate-copao-sabor.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Xeque Mate sabor lata', 1), ('Limão tahiti', 1)) f(nome, q)
@@ -643,7 +643,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Old Par (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Old Par (garrafa)', 'Whisky 12 anos.', 345, 138, 'img/marujo/old-par.jpg', true)
+      values (v_bar, v_cat, 'Old Par (garrafa)', 'Whisky 12 anos.', 345, 138, 'img/marujo/old-par.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Whisky Old Par', 1000)) f(nome, q)
@@ -661,7 +661,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Jack Daniel''s Apple (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Jack Daniel''s Apple (garrafa)', 'Whisky.', 270, 108, 'img/marujo/jack-daniels-apple.jpg', true)
+      values (v_bar, v_cat, 'Jack Daniel''s Apple (garrafa)', 'Whisky.', 270, 108, 'img/marujo/jack-daniels-apple.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Jack Daniel''s Apple', 1000)) f(nome, q)
@@ -679,7 +679,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Jack Daniel''s N⁰ 7 (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Jack Daniel''s N⁰ 7 (garrafa)', 'Garrafa fechada, servida na mesa.', 245, 98, 'img/marujo/jack-daniels-n0-7.jpg', true)
+      values (v_bar, v_cat, 'Jack Daniel''s N⁰ 7 (garrafa)', 'Garrafa fechada, servida na mesa.', 245, 98, 'img/marujo/jack-daniels-n0-7.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Jack Daniel''s Nº 7', 1000)) f(nome, q)
@@ -697,7 +697,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Jack Daniel''s Honey (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Jack Daniel''s Honey (garrafa)', 'Garrafa fechada, servida na mesa.', 260, 104, 'img/marujo/jack-daniels-honey.jpg', true)
+      values (v_bar, v_cat, 'Jack Daniel''s Honey (garrafa)', 'Garrafa fechada, servida na mesa.', 260, 104, 'img/marujo/jack-daniels-honey.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Jack Daniel''s Honey', 1000)) f(nome, q)
@@ -715,7 +715,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Chivas (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Chivas (garrafa)', 'Whisky 12 anos.', 260, 104, 'img/marujo/chivas.jpg', true)
+      values (v_bar, v_cat, 'Chivas (garrafa)', 'Whisky 12 anos.', 260, 104, 'img/marujo/chivas.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Whisky Chivas 12', 1000)) f(nome, q)
@@ -733,7 +733,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Johnnie Walker Black Label (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Johnnie Walker Black Label (garrafa)', 'Whisky 12 anos.', 260, 104, 'img/marujo/johnnie-walker-black-label.jpg', true)
+      values (v_bar, v_cat, 'Johnnie Walker Black Label (garrafa)', 'Whisky 12 anos.', 260, 104, 'img/marujo/johnnie-walker-black-label.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Johnnie Walker Black', 1000)) f(nome, q)
@@ -751,7 +751,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Vodka Belvedere (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Vodka Belvedere (garrafa)', 'Garrafa fechada, servida na mesa.', 270, 108, 'img/marujo/vodka-belvedere.jpg', true)
+      values (v_bar, v_cat, 'Vodka Belvedere (garrafa)', 'Garrafa fechada, servida na mesa.', 270, 108, 'img/marujo/vodka-belvedere.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Vodka Belvedere', 1000)) f(nome, q)
@@ -769,7 +769,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Vodka Ciroc Tradicional ou Redberry (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Vodka Ciroc Tradicional ou Redberry (garrafa)', 'Garrafa fechada, servida na mesa.', 270, 108, 'img/marujo/vodka-ciroc-tradicional-ou-redberry.jpg', true)
+      values (v_bar, v_cat, 'Vodka Ciroc Tradicional ou Redberry (garrafa)', 'Garrafa fechada, servida na mesa.', 270, 108, 'img/marujo/vodka-ciroc-tradicional-ou-redberry.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Vodka Cîroc', 1000)) f(nome, q)
@@ -787,7 +787,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Gin Tanqueray (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Gin Tanqueray (garrafa)', 'Garrafa fechada, servida na mesa.', 230, 92, 'img/marujo/gin-tanqueray.jpg', true)
+      values (v_bar, v_cat, 'Gin Tanqueray (garrafa)', 'Garrafa fechada, servida na mesa.', 230, 92, 'img/marujo/gin-tanqueray.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Gin Tanqueray', 1000)) f(nome, q)
@@ -805,7 +805,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Jägermeister (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Jägermeister (garrafa)', 'Garrafa fechada, servida na mesa.', 240, 96, 'img/marujo/jagermeister.jpg', true)
+      values (v_bar, v_cat, 'Jägermeister (garrafa)', 'Garrafa fechada, servida na mesa.', 240, 96, 'img/marujo/jagermeister.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Jägermeister', 1000)) f(nome, q)
@@ -823,7 +823,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Ballantine''s (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Ballantine''s (garrafa)', 'Whisky 12 anos.', 200, 80, 'img/marujo/ballantines.jpg', true)
+      values (v_bar, v_cat, 'Ballantine''s (garrafa)', 'Whisky 12 anos.', 200, 80, 'img/marujo/ballantines.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Whisky Ballantine''s', 1000)) f(nome, q)
@@ -841,7 +841,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Tequila José Cuervo Ouro (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Tequila José Cuervo Ouro (garrafa)', 'Tequila Ouro.', 190, 76, 'img/marujo/tequila-jose-cuervo-ouro.jpg', true)
+      values (v_bar, v_cat, 'Tequila José Cuervo Ouro (garrafa)', 'Tequila Ouro.', 190, 76, 'img/marujo/tequila-jose-cuervo-ouro.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Tequila José Cuervo Ouro', 1000)) f(nome, q)
@@ -859,7 +859,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Vodka Absolut (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Vodka Absolut (garrafa)', 'Vodka Absolut tradicional.', 180, 72, 'img/marujo/vodka-absolut.jpg', true)
+      values (v_bar, v_cat, 'Vodka Absolut (garrafa)', 'Vodka Absolut tradicional.', 180, 72, 'img/marujo/vodka-absolut.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Vodka Absolut', 1000)) f(nome, q)
@@ -877,7 +877,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Johnnie Walker Red Label (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Johnnie Walker Red Label (garrafa)', 'Whisky 8 anos.', 150, 60, 'img/marujo/johnnie-walker-red-label.jpg', true)
+      values (v_bar, v_cat, 'Johnnie Walker Red Label (garrafa)', 'Whisky 8 anos.', 150, 60, 'img/marujo/johnnie-walker-red-label.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Johnnie Walker Red', 1000)) f(nome, q)
@@ -895,7 +895,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'White Horse (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'White Horse (garrafa)', 'Whisky 8 anos.', 135, 54, 'img/marujo/white-horse.jpg', true)
+      values (v_bar, v_cat, 'White Horse (garrafa)', 'Whisky 8 anos.', 135, 54, 'img/marujo/white-horse.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Whisky White Horse', 1000)) f(nome, q)
@@ -913,7 +913,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Passport (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Passport (garrafa)', 'Whisky 8 anos.', 105, 42, 'img/marujo/passport.jpg', true)
+      values (v_bar, v_cat, 'Passport (garrafa)', 'Whisky 8 anos.', 105, 42, 'img/marujo/passport.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Whisky Passport', 1000)) f(nome, q)
@@ -931,7 +931,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Vodka Smirnoff 998 ml (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Vodka Smirnoff 998 ml (garrafa)', 'Garrafa fechada, servida na mesa.', 80, 32, 'img/marujo/vodka-smirnoff-998-ml.jpg', true)
+      values (v_bar, v_cat, 'Vodka Smirnoff 998 ml (garrafa)', 'Garrafa fechada, servida na mesa.', 80, 32, 'img/marujo/vodka-smirnoff-998-ml.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Vodka Smirnoff', 1000)) f(nome, q)
@@ -958,7 +958,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Gin Rocks (garrafa)') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Garrafas' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Gin Rocks (garrafa)', 'Garrafa fechada, servida na mesa.', 50, 20, 'img/marujo/gin-rocks.jpg', true)
+      values (v_bar, v_cat, 'Gin Rocks (garrafa)', 'Garrafa fechada, servida na mesa.', 50, 20, 'img/marujo/gin-rocks.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Gin Rocks', 1000)) f(nome, q)
@@ -1012,7 +1012,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Jarra - Suco de Laranja') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Sucos e refrigerantes' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Jarra - Suco de Laranja', 'Jarra de suco de laranja não natural. 1 litro.', 32, 8, 'img/marujo/jarra-suco-de-laranja.jpg', true)
+      values (v_bar, v_cat, 'Jarra - Suco de Laranja', 'Jarra de suco de laranja não natural. 1 litro.', 32, 8, 'img/marujo/jarra-suco-de-laranja.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Suco de laranja (caixa 1 L)', 1000)) f(nome, q)
@@ -1021,7 +1021,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Suco Natural - Laranja') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Sucos e refrigerantes' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Suco Natural - Laranja', 'Suco de laranja sem açúcar.', 14, 2, 'img/marujo/suco-natural-laranja.jpg', true)
+      values (v_bar, v_cat, 'Suco Natural - Laranja', 'Suco de laranja sem açúcar.', 14, 2, 'img/marujo/suco-natural-laranja.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Laranja', 4)) f(nome, q)
@@ -1030,7 +1030,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Sucos diversos - Polpa') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Sucos e refrigerantes' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Sucos diversos - Polpa', 'Conferir sabores de polpas disponíveis no dia.', 14, 2.1, 'img/marujo/sucos-diversos-polpa.jpg', true)
+      values (v_bar, v_cat, 'Sucos diversos - Polpa', 'Conferir sabores de polpas disponíveis no dia.', 14, 2.1, 'img/marujo/sucos-diversos-polpa.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Polpa de fruta', 100), ('Açúcar', 20)) f(nome, q)
@@ -1111,7 +1111,7 @@ begin
   if not exists (select 1 from produtos where bar_id = v_bar and nome = 'Porção de Mini Churros') then
     select id into v_cat from categorias where bar_id = v_bar and nome = 'Sobremesa' limit 1;
     insert into produtos (bar_id, categoria_id, nome, descricao, preco, custo, foto_url, vai_pro_bar)
-      values (v_bar, v_cat, 'Porção de Mini Churros', '8 unidades de mini churros recheados com doce de leite, cobertos com açúcar e canela em pó. Acompanha doce de leite a parte.', 24, 12.14, 'img/marujo/porcao-de-mini-churros.jpg', true)
+      values (v_bar, v_cat, 'Porção de Mini Churros', '8 unidades de mini churros recheados com doce de leite, cobertos com açúcar e canela em pó. Acompanha doce de leite a parte.', 24, 12.14, 'img/marujo/porcao-de-mini-churros.jpg', false)
       returning id into v_prod;
     insert into ficha_tecnica (bar_id, produto_id, insumo_id, quantidade)
       select v_bar, v_prod, i.id, f.q from (values ('Mini churros (congelado)', 8), ('Doce de leite', 80), ('Óleo de soja', 60)) f(nome, q)
