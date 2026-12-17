@@ -60,7 +60,7 @@ function cartaoComida(it) {
   return `<button class="prato revela" data-item="${it.id}" type="button">
     <span class="prato-foto">${foto(it)}${selos(it)}</span>
     <span class="prato-txt"><b>${esc(it.nome)}</b><span class="desc">${esc(it.descricao)}</span>
-      <span class="prato-pe">${precoHtml(it)}<span class="mais" aria-hidden="true">+</span></span></span>
+      <span class="prato-pe">${precoHtml(it)}</span></span>
   </button>`;
 }
 function linhaBebida(it) {
@@ -92,8 +92,8 @@ if (!reduzido && 'IntersectionObserver' in window) {
   $$('.revela').forEach((el) => io.observe(el));
 } else $$('.revela').forEach((el) => el.classList.add('visto'));
 
-// ---------- topo compacto + categoria ativa + leme gira ----------
-const barra = $('#barra'), cats = $('#cats'), roda = $('.leme-roda');
+// ---------- topo compacto + categoria ativa ----------
+const barra = $('#barra'), cats = $('#cats');
 let catAtiva = null;
 function aoRolar() {
   const y = scrollY;
@@ -102,7 +102,6 @@ function aoRolar() {
   barra.setAttribute('aria-hidden', String(!mostra));
   barra.querySelector('button').tabIndex = mostra ? 0 : -1;
   cats.classList.toggle('grudou', cats.getBoundingClientRect().top <= 61);
-  if (roda && !reduzido) roda.style.transform = `rotate(${y / 4}deg)`;
   let atual = null;
   for (const c of categorias) { const el = document.getElementById(c.id); if (el.getBoundingClientRect().top < 150) atual = c.id; }
   if (atual !== catAtiva) {
