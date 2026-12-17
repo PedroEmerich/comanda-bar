@@ -1,7 +1,8 @@
-// Gera os dados de demonstração: mesma receita do supabase/seed_demo.sql.
-// Bar "Boteco da Esquina", equipe, cardápio com fotos, estoque, 62 dias de vendas (dá para comparar com o mês anterior)
+// Gera os dados de demonstração (o supabase/seed_demo.sql é a versão antiga, com cardápio genérico).
+// Bar "Marujo Bar e Adega", equipe, cardápio do Marujo com fotos, estoque, 62 dias de vendas (dá para comparar com o mês anterior)
 // e, agora, mesas ocupadas com pedidos esperando na tela do bar.
 import { MIN, H, D, diaBR, meiaNoiteBR, r2, r4, aplicarMovimento } from './util.js';
+import { CATEGORIAS, INSUMOS, PRODUTOS, OBS } from './catalogo.js';
 
 export const EQUIPE = [
   // id, nome, papel
@@ -15,81 +16,12 @@ export const EQUIPE = [
 ];
 export const GARCONS = ['ana', 'bruno', 'carla'];
 
-const CATEGORIAS = ['Cervejas', 'Drinks', 'Doses', 'Sem álcool', 'Petiscos'];
-
-const INSUMOS = [
-  // nome, unidade, mínimo, custo, compra inicial
-  ['Heineken long neck 330ml', 'un', 48, 5.20, 1400],
-  ['Stella Artois long neck', 'un', 36, 5.50, 700],
-  ['Original 600ml', 'un', 24, 7.80, 500],
-  ['Chopp Brahma (barril)', 'l', 30, 14.00, 400],
-  ['Cachaça Salinas', 'ml', 2000, 0.060, 40000],
-  ['Vodka Absolut', 'ml', 2000, 0.110, 30000],
-  ['Gin Tanqueray', 'ml', 1500, 0.160, 25000],
-  ['Rum Bacardi', 'ml', 1000, 0.080, 12000],
-  ['Aperol', 'ml', 1000, 0.130, 14000],
-  ['Espumante Brut', 'ml', 1500, 0.050, 18000],
-  ["Whisky Jack Daniel's", 'ml', 1000, 0.220, 10000],
-  ['Tequila José Cuervo', 'ml', 1000, 0.140, 9000],
-  ['Água tônica Schweppes', 'un', 24, 3.20, 400],
-  ['Limão tahiti', 'un', 100, 0.35, 3000],
-  ['Morango', 'g', 2000, 0.018, 40000],
-  ['Maracujá', 'un', 30, 1.20, 400],
-  ['Hortelã', 'g', 300, 0.080, 4000],
-  ['Açúcar', 'g', 3000, 0.005, 40000],
-  ['Refrigerante lata', 'un', 48, 2.60, 900],
-  ['Água mineral 500ml', 'un', 48, 1.10, 600],
-  ['Água com gás 500ml', 'un', 24, 1.40, 300],
-  ['Red Bull 250ml', 'un', 24, 6.50, 250],
-  ['Batata congelada', 'g', 5000, 0.018, 90000],
-  ['Calabresa', 'g', 3000, 0.035, 50000],
-  ['Frango (passarinho)', 'g', 4000, 0.022, 60000],
-  ['Cebola', 'un', 20, 0.60, 300],
-  ['Óleo de soja', 'ml', 3000, 0.009, 60000],
-  ['Queijo coalho (espeto)', 'un', 30, 2.80, 500],
-];
-
-const PRODUTOS = [
-  // categoria, nome, descrição, preço, custo, peso nas vendas, foto, ficha técnica
-  ['Cervejas', 'Heineken long neck', '330 ml, bem gelada', 14.90, 5.20, 120, 'heineken', { 'Heineken long neck 330ml': 1 }],
-  ['Cervejas', 'Stella Artois long neck', '330 ml', 13.90, 5.50, 55, 'stella', { 'Stella Artois long neck': 1 }],
-  ['Cervejas', 'Original 600ml', 'Garrafa para dividir', 18.90, 7.80, 45, 'original-600', { 'Original 600ml': 1 }],
-  ['Cervejas', 'Chopp Brahma 300ml', 'Tirado na hora', 11.90, 4.20, 110, 'chopp', { 'Chopp Brahma (barril)': 0.3 }],
-  ['Cervejas', 'Balde 5 Heineken', '5 long necks no gelo', 65.00, 26.00, 18, 'balde-heineken', { 'Heineken long neck 330ml': 5 }],
-  ['Drinks', 'Caipirinha de limão', 'Cachaça, limão e açúcar', 22.00, 4.50, 70, 'caipirinha-limao', { 'Cachaça Salinas': 60, 'Limão tahiti': 2, 'Açúcar': 20 }],
-  ['Drinks', 'Caipirinha de maracujá', 'Cachaça e maracujá fresco', 24.00, 5.00, 30, 'caipirinha-maracuja', { 'Cachaça Salinas': 60, 'Maracujá': 1, 'Açúcar': 20 }],
-  ['Drinks', 'Caipiroska de morango', 'Vodka e morango', 28.00, 8.50, 45, 'caipiroska-morango', { 'Vodka Absolut': 60, 'Morango': 100, 'Açúcar': 20 }],
-  ['Drinks', 'Gin tônica', 'Tanqueray, tônica e limão', 34.00, 11.50, 50, 'gin-tonica', { 'Gin Tanqueray': 50, 'Água tônica Schweppes': 1, 'Limão tahiti': 0.5 }],
-  ['Drinks', 'Mojito', 'Rum, hortelã e limão', 30.00, 5.50, 25, 'mojito', { 'Rum Bacardi': 50, 'Limão tahiti': 1, 'Hortelã': 10, 'Açúcar': 20 }],
-  ['Drinks', 'Aperol Spritz', 'Aperol, espumante e laranja', 36.00, 12.50, 35, 'aperol', { 'Aperol': 60, 'Espumante Brut': 90 }],
-  ['Doses', "Dose Jack Daniel's", '50 ml', 28.00, 11.00, 15, 'jack', { "Whisky Jack Daniel's": 50 }],
-  ['Doses', 'Dose de tequila', '50 ml com limão e sal', 22.00, 7.50, 20, 'tequila', { 'Tequila José Cuervo': 50, 'Limão tahiti': 0.5 }],
-  ['Doses', 'Dose de cachaça', '50 ml', 9.00, 3.00, 18, 'cachaca', { 'Cachaça Salinas': 50 }],
-  ['Sem álcool', 'Refrigerante lata', 'Coca, Guaraná ou Sprite', 7.00, 2.60, 45, 'refri-lata', { 'Refrigerante lata': 1 }],
-  ['Sem álcool', 'Água mineral', '500 ml', 5.00, 1.10, 30, 'agua', { 'Água mineral 500ml': 1 }],
-  ['Sem álcool', 'Água com gás', '500 ml', 6.00, 1.40, 12, 'agua-gas', { 'Água com gás 500ml': 1 }],
-  ['Sem álcool', 'Red Bull', '250 ml', 16.00, 6.50, 12, 'redbull', { 'Red Bull 250ml': 1 }],
-  ['Petiscos', 'Batata frita', 'Porção 400 g', 32.00, 8.00, 40, 'batata', { 'Batata congelada': 400, 'Óleo de soja': 50 }],
-  ['Petiscos', 'Calabresa acebolada', 'Porção 400 g com pão', 38.00, 15.00, 28, 'calabresa', { 'Calabresa': 400, 'Cebola': 1, 'Óleo de soja': 20 }],
-  ['Petiscos', 'Frango a passarinho', 'Porção 500 g com alho', 42.00, 12.00, 22, 'frango-passarinho', { 'Frango (passarinho)': 500, 'Óleo de soja': 50 }],
-  ['Petiscos', 'Espeto de queijo coalho', 'Com melaço', 14.00, 2.80, 25, 'queijo-coalho', { 'Queijo coalho (espeto)': 1 }],
-];
-
-// Geladeira: bebida pronta, o garçom pega. Não vai pra tela do bar.
-const GELADEIRA = ['Heineken long neck', 'Stella Artois long neck', 'Original 600ml', 'Balde 5 Heineken',
-  'Refrigerante lata', 'Água mineral', 'Água com gás', 'Red Bull'];
-
-export const foto = (arq) => `../img/produtos/${arq}.jpg`;
+// cardápio, insumos e ficha técnica: catálogo do Marujo (catalogo.js)
+export const foto = (arq) => (arq ? `../${arq}` : null);
 
 // Observação que combina com o produto (nada de "pouco açúcar" na cerveja)
 export function obsPara(categoria, produto, sortear) {
-  const opcoes = {
-    Cervejas: ['bem gelada', 'trazer 2 copos'],
-    Drinks: /caipi|mojito/i.test(produto) ? ['pouco açúcar', 'pouco gelo', 'capricha no limão'] : ['pouco gelo', 'sem canudo'],
-    Doses: ['com gelo', 'dose caprichada'],
-    'Sem álcool': ['com gelo e limão', 'sem gelo'],
-    Petiscos: ['capricha', 'molho à parte'],
-  }[categoria] || ['capricha'];
+  const opcoes = OBS[categoria] || ['capricha'];
   return opcoes[Math.floor(sortear() * opcoes.length)];
 }
 
@@ -129,7 +61,7 @@ export function gerarDados(agora = Date.now()) {
     aplicarMovimento(ins, m);
   };
 
-  T.bares.push({ id: BAR, nome: 'Boteco da Esquina', codigo_convite: 'BTQ4K9', taxa_servico: 10, criado_em: iso(agora - 85 * D) });
+  T.bares.push({ id: BAR, nome: 'Marujo Bar e Adega', codigo_convite: 'MRJ4K9', taxa_servico: 10, criado_em: iso(agora - 85 * D) });
   for (const [pid, nome, papel] of EQUIPE) {
     T.perfis.push({ id: pid, bar_id: BAR, nome, papel, ativo: true, criado_em: iso(agora - 80 * D) });
   }
@@ -144,34 +76,34 @@ export function gerarDados(agora = Date.now()) {
 
   // ---------- estoque: insumos + compra inicial ----------
   const insumo = {};
-  for (const [nome, unidade, minimo, custo, compra] of INSUMOS) {
+  for (const [nome, unidade, minimo] of INSUMOS) {
     const ins = { id: id('in'), bar_id: BAR, nome, unidade, quantidade: 0, estoque_minimo: minimo,
       custo_unitario: 0, ativo: true, criado_em: iso(agora - 80 * D) };
     T.insumos.push(ins);
     insumo[nome] = ins;
-    mover(ins, 'entrada', compra, { custo_unitario: custo, observacao: 'Compra inicial · Atacadão',
-      usuario_id: ADMIN, criado_em: iso(agora - 72 * D) });
-    mover(ins, 'entrada', compra, { custo_unitario: custo, observacao: 'Compra do mês · Atacadão',
-      usuario_id: ADMIN, criado_em: iso(agora - 36 * D) });
   }
 
   // ---------- cardápio + ficha técnica ----------
   const fichaDe = {}, catDe = {};
-  for (const [cat, nome, descricao, preco, custo, , arq, ficha] of PRODUTOS) {
-    const p = { id: id('pr'), bar_id: BAR, categoria_id: catId(cat), nome, descricao, preco, custo,
-      foto_url: foto(arq), ativo: true, vai_pro_bar: !GELADEIRA.includes(nome), criado_em: iso(agora - 80 * D) };
+  const pesos = [];
+  for (const x of PRODUTOS) {
+    const p = { id: id('pr'), bar_id: BAR, categoria_id: catId(x.categoria), nome: x.nome, descricao: x.descricao, preco: x.preco,
+      custo: x.custo, foto_url: foto(x.foto), ativo: true, vai_pro_bar: x.vaiProBar, criado_em: iso(agora - 80 * D) };
     T.produtos.push(p);
-    catDe[p.id] = cat;
-    fichaDe[p.id] = Object.entries(ficha).map(([ins, q]) => ({ insumo: insumo[ins], q }));
+    catDe[p.id] = x.categoria;
+    pesos.push({ p, peso: x.peso });
+    fichaDe[p.id] = Object.entries(x.ficha).map(([ins, q]) => {
+      if (!insumo[ins]) throw new Error('Insumo sem cadastro: ' + ins);
+      return { insumo: insumo[ins], q };
+    });
     for (const f of fichaDe[p.id]) T.ficha_tecnica.push({ bar_id: BAR, produto_id: p.id, insumo_id: f.insumo.id, quantidade: f.q });
   }
   // produto fora de linha (sai do cardápio, aparece na gestão)
-  T.produtos.push({ id: id('pr'), bar_id: BAR, categoria_id: catId('Drinks'), nome: 'Negroni', descricao: 'Fora de linha',
-    preco: 38, custo: null, foto_url: foto('negroni'), ativo: false, vai_pro_bar: true, criado_em: iso(agora - 80 * D) });
+  T.produtos.push({ id: id('pr'), bar_id: BAR, categoria_id: catId('Drinks'), nome: 'Caipiroska de morango', descricao: 'Fora de linha',
+    preco: 32, custo: null, foto_url: '../img/produtos/caipiroska-morango.jpg', ativo: false, vai_pro_bar: true, criado_em: iso(agora - 80 * D) });
 
   // sorteio ponderado: mais vendido sai mais
-  const pesos = PRODUTOS.map(([, nome, , , , peso]) => ({ p: T.produtos.find((x) => x.nome === nome), peso }))
-    .sort((a, b) => b.peso - a.peso || a.p.nome.localeCompare(b.p.nome));
+  pesos.sort((a, b) => b.peso - a.peso || a.p.nome.localeCompare(b.p.nome));
   const pesoTotal = pesos.reduce((s, x) => s + x.peso, 0);
   const sortearProduto = () => {
     let alvo = r() * pesoTotal;
@@ -188,7 +120,9 @@ export function gerarDados(agora = Date.now()) {
         // conta aberta: um movimento por item (permite estornar ao cancelar)
         mover(f.insumo, 'saida_venda', -q, { item_pedido_id: item.id, usuario_id: garcom, observacao: 'Venda', criado_em: item.criado_em });
       } else if (!item.cancelado) {
-        const dia = diaBR(item.criado_em);
+        // últimos 15 dias: uma baixa por dia (o painel usa); antes disso, uma por semana (cabe no navegador)
+        const idade = agora - Date.parse(item.criado_em);
+        const dia = idade > 15 * D ? 'sem' + Math.floor(idade / (7 * D)) : diaBR(item.criado_em);
         const c = ((consumoDia[dia] ||= {})[f.insumo.id] ||= { ins: f.insumo, q: 0, ultimo: item.criado_em });
         c.q += q;
         if (item.criado_em > c.ultimo) c.ultimo = item.criado_em;
@@ -329,14 +263,28 @@ export function gerarDados(agora = Date.now()) {
     }
   }
 
+  // ---------- estoque: duas compras do mês, do tamanho do consumo ----------
+  const gasto = {};
+  for (const m of T.movimentos_estoque) if (m.tipo === 'saida_venda') gasto[m.insumo_id] = (gasto[m.insumo_id] || 0) - m.quantidade;
+  const inteiro = (u) => u === 'un';
+  for (const [nome, unidade, minimo, custo] of INSUMOS) {
+    const ins = insumo[nome];
+    const usado = gasto[ins.id] || 0;
+    const compra = (frac) => { const q = usado * frac + minimo * 2; return inteiro(unidade) ? Math.ceil(q) : Math.ceil(q / 100) * 100 || Math.ceil(q); };
+    mover(ins, 'entrada', compra(0.55), { custo_unitario: custo, observacao: 'Compra inicial · Atacadão',
+      usuario_id: ADMIN, criado_em: iso(agora - 72 * D) });
+    mover(ins, 'entrada', compra(0.55), { custo_unitario: custo, observacao: 'Compra do mês · Atacadão',
+      usuario_id: ADMIN, criado_em: iso(agora - 36 * D) });
+  }
+
   // ---------- estoque: perdas, reposição e alguns itens em falta ----------
   for (const [nome, q, obs, dias] of [
-    ['Heineken long neck 330ml', 6, 'Garrafas quebradas', 12],
-    ['Morango', 1500, 'Fruta passou do ponto', 9],
+    ['Heineken 600 ml', 6, 'Garrafas quebradas', 12],
+    ['Frutas vermelhas', 500, 'Fruta passou do ponto', 9],
     ['Limão tahiti', 40, 'Estragou', 5],
   ]) mover(insumo[nome], 'perda', -q, { observacao: obs, usuario_id: ADMIN, criado_em: iso(agora - dias * D) });
 
-  const EM_FALTA = ['Água tônica Schweppes', 'Hortelã', 'Red Bull 250ml'];
+  const EM_FALTA = ['Soda limonada lata', 'Manjericão', 'Monster lata 269ml'];
   for (const [nome, , , custo] of INSUMOS) {
     const ins = insumo[nome];
     if (ins.quantidade < ins.estoque_minimo * 2 && !EM_FALTA.includes(nome)) {
@@ -346,8 +294,8 @@ export function gerarDados(agora = Date.now()) {
   }
   for (const nome of EM_FALTA) {
     const ins = insumo[nome];
-    // água tônica bem no fim (aviso urgente); as outras na metade do mínimo
-    mover(ins, 'ajuste', Math.round(ins.estoque_minimo * (nome === 'Água tônica Schweppes' ? 0.25 : 0.5)) - ins.quantidade,
+    // soda bem no fim (aviso urgente); os outros na metade do mínimo
+    mover(ins, 'ajuste', Math.round(ins.estoque_minimo * (nome === 'Soda limonada lata' ? 0.25 : 0.5)) - ins.quantidade,
       { observacao: 'Contagem semanal', usuario_id: ADMIN, criado_em: iso(agora - 1 * D) });
   }
 

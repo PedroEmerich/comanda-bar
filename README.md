@@ -11,8 +11,10 @@ comanda-bar/
 ├── supabase/atualizacao_v2.sql ← rode se já tinha o banco antigo
 ├── supabase/atualizacao_v3.sql ← geladeira fora da tela do bar + sem cancelar depois de pronto
 ├── supabase/fotos_produtos.sql ← liga as fotos de web/img/produtos aos produtos
+├── supabase/cardapio_marujo.sql ← cardápio do Marujo (99 produtos, fotos, insumos, ficha técnica) num bar
 └── web/                    ← site (sobe na Vercel)
-    ├── index.html          login (layout do Figma), botão Demo, criar bar / entrar com código
+    ├── index.html          login (layout do Figma), botão Demo e botão Cardápio, criar bar / entrar com código
+    ├── cardapio.html       cardápio digital público do Marujo (sem login): busca, destaques, lista para mostrar ao garçom
     ├── garcom.html         mesas, comandas, cardápio, fechar conta
     ├── bar.html            tela do bar: cards lado a lado, do mais antigo ao mais novo; histórico no relógio (bartender e admin)
     ├── historico.html      todas as comandas (mesa e balcão), com detalhes
@@ -93,7 +95,8 @@ Quer mostrar o app para alguém sem criar conta? Abra **`seu-site.vercel.app/dem
 
 - Escolha um perfil (Dono, Garçom, Bartender, Caixa) e use à vontade: abrir mesa, lançar pedido,
   tela do bar, fechar conta, estoque, relatórios.
-- É um bar fictício com 30 dias de vendas. Tudo fica **só no navegador** de quem testa
+- É o Marujo Bar e Adega com o cardápio real (preços e fotos) e 62 dias de vendas fictícias.
+  Custos, insumos e fichas técnicas são estimativas. Tudo fica **só no navegador** de quem testa
   (nada vai para o Supabase). Abas abertas conversam entre si: lance um pedido como garçom
   e veja o card chegar na tela do bar em outra aba. Na tela do bar há **Simular pedido**.
 - **Recomeçar** (na faixa do topo) apaga o que foi feito. Depois de 3 h parado, ou no dia seguinte, os dados são gerados de novo.
@@ -101,6 +104,16 @@ Quer mostrar o app para alguém sem criar conta? Abra **`seu-site.vercel.app/dem
 Como funciona: as páginas de `web/demo/` usam os mesmos `js/*.js` do app. Um *import map* troca o
 Supabase por `demo/js/supabase-mock.js`, que imita as tabelas e as funções do `schema.sql` em JavaScript.
 Mudou o HTML de uma tela (ex: `garcom.html`)? Copie a mudança para `demo/garcom.html`.
+
+## Cardápio digital (`/cardapio.html`)
+
+Página pública para o cliente, aberta pelo botão **Cardápio** do login (ou por um QR Code na mesa).
+Os dados ficam em `web/js/marujo.js` e as fotos em `web/img/marujo/`, tirados do cardápio atual do bar.
+O cliente busca, vê destaques, abre o item (garrafa ou dose), monta uma lista no celular e toca
+**Mostrar ao garçom**: tela clara com letra grande. A lista não vira pedido sozinha: o garçom lança.
+
+Para ter o mesmo cardápio no sistema (Gestão, garçom, estoque): troque `TROQUE` pelo código do bar em
+`supabase/cardapio_marujo.sql` e rode no SQL Editor. Custos, mínimos e fichas são estimativas: confira na Gestão.
 
 ## 4. Primeiro uso
 
